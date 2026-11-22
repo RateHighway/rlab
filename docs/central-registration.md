@@ -107,6 +107,9 @@ Upload only material the submitter has rights to place in the central archive.
 Include build instructions, dependency versions and applicable licenses in
 the source submission. The source ZIP must include a root `rlab-page.json`
 whose page identity, version, profile and standard version match the package.
+It SHOULD include the prompt that built the page as a root `rlab-prompt.md`
+([Save the prompt that built the page](page-prompt.md)); it is retained with
+the rest of the source and is never part of the package.
 Exclude credentials, customer records, personal data
 and environment secrets from both archives. Storing source centrally does not
 relicense an author's independent work.

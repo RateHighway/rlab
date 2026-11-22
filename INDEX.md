@@ -14,6 +14,7 @@
 | [docs/create-a-page.md](docs/create-a-page.md) | Design, build and check a page |
 | [docs/host-integration.md](docs/host-integration.md) | Implement support in an independent application |
 | [docs/extensions-and-compatibility.md](docs/extensions-and-compatibility.md) | Versioned extension contracts and compatibility boundaries |
+| [docs/page-prompt.md](docs/page-prompt.md) | The recommended `rlab-prompt.md` in the source ZIP: the prompt that built a page version, its limits, a synthetic example and what a host shows |
 | [docs/preview-images.md](docs/preview-images.md) | Mockup and thumbnail images for a page: sizes, content rules, the required 0.4 `preview` field and the 0.2 `com.ratehighway.rlab.preview` declaration |
 | [docs/agent-quickstart.md](docs/agent-quickstart.md) | Pinned source consumption and agent boundaries |
 | [docs/conformance.md](docs/conformance.md) | What offline checks and future host tests establish |

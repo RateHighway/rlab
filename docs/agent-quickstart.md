@@ -46,6 +46,12 @@ build tool: compile a framework page before uploading and put its output in
 `app/`. Use the browser read-only 0.2 profile for this workflow; the 0.3
 examples remain design-only.
 
+Write the builder's prompt for this version into `rlab-prompt.md` at the top
+of the ZIP: their request in their words, then the follow-up changes in order.
+It is recommended, not required, and it stays source only. The site owner can
+read it later from Your pages with View prompt. Follow
+[Save the prompt that built the page](page-prompt.md) for its limits.
+
 Follow the [RevenueLab.build upload instructions](create-a-page.md#upload-to-revenuelabbuild)
 for layout, limits and the checks. Keep passwords, keys, tokens and customer
 records out of every file in the ZIP, including source-only files. If the

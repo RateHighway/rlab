@@ -191,12 +191,20 @@ Prepare **one `.zip` file, no larger than 25 MB**, with this layout:
 
 ```text
 rlab-page.json
+rlab-prompt.md
 app/
   index.html
   assets/
 README.md
 LICENSE.txt
 ```
+
+**Save the prompt.** Put the prompt that built this version in
+`rlab-prompt.md` at the top of the ZIP. It is recommended, not required: the
+builder can then open it from **Your pages** with **View prompt**. It stays in
+the retained source and never becomes a page file. Keep it UTF-8 and under
+256 KB, and keep passwords, keys and customer records out of it. See
+[Save the prompt that built the page](page-prompt.md).
 
 The **manifest**, `rlab-page.json`, describes the page, its version, entry
 file and requested access. Keep it at the top of the ZIP. Set the entry to

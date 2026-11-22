@@ -1,5 +1,15 @@
 # Changelog
 
+## Saved page prompt - 2026-11-21
+
+- Added [Save the prompt that built the page](docs/page-prompt.md): a page's
+  source ZIP SHOULD carry the prompt that produced it as a root
+  `rlab-prompt.md` (UTF-8, at most 262,144 bytes). It is source only, never
+  part of the `.rlab` package, and is not refused when missing. It applies to
+  every profile; no manifest field or schema changes.
+- The builder guide, agent quickstart and central registration policy name
+  the file.
+
 ## Central admission for RLAB-PAGE-0.4 - 2026-11-20
 
 - `RLAB-PAGE-0.4` pages can be registered and admitted for display under
