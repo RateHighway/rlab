@@ -16,6 +16,34 @@ Notion is RateHighway's official company knowledge base and source of truth for 
 6. **NO SILENT EXCEPTIONS:** If Notion access is unavailable, report the issue and stop before making substantive changes unless an authorized person explicitly approves proceeding. Never claim documentation was updated unless the update was successfully completed.
 7. **SECURITY:** Respect Notion access permissions and never publish credentials, secrets, or unauthorized confidential information.
 
+### Mandatory startup check
+
+**Every AI agent, including Claude, Codex and delegated agents, must pass this
+check before starting any RevenueLab task. Repeat it for each new task or agent
+session, when changing repositories, and after a context reset.**
+
+1. **Confirm instructions are loaded.** Load and read the complete applicable
+   `AGENTS.md`, including inherited instructions and imports. Claude must also
+   confirm that `CLAUDE.md` imports the applicable `AGENTS.md`. Finding a file or
+   an import line alone does not establish that its instructions were loaded.
+2. **Successfully search Notion yourself.** Use your own authorized live Notion
+   connection to search the RateHighway knowledge base for the repository and
+   current task. Verify the actual search response, inspect access/coverage
+   warnings, and read relevant approved documentation before proceeding. Report
+   a successful search with no matches honestly; do not invent documentation.
+   A Connected status, memory, a previous session's result, another agent's
+   search, or pasted search results do not satisfy this check.
+3. **Report the result before task work.** State: **Instructions loaded:** files;
+   **Notion searched:** query and relevant page links, or no matching documents;
+   **Startup check:** Passed or Blocked. Claim Passed only when both checks
+   succeeded and the required knowledge is accessible.
+
+Only the steps needed to complete or unblock this startup check may precede it.
+If either check fails or is unavailable, report the exact issue and stop before
+planning, investigation, edits, tests, commits, publication, deployment or other
+task work. Apply the existing **NO SILENT EXCEPTIONS** rule; this check grants no
+new access or authority to change settings, credentials or permissions.
+
 ### Required Workflow
 
 **Before work:** Search Notion → Review existing knowledge → Identify applicable requirements.
