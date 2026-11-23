@@ -1,5 +1,43 @@
 # Agent guidance for the .rlab repository
 
+# RateHighway: Mandatory Notion Knowledge Base Rules
+
+**Priority: MANDATORY | Applies to all AI agents and development work**
+
+Notion is RateHighway's official company knowledge base and source of truth for approved business, product, and technical decisions. All AI agents must follow these requirements.
+
+### Required Behavior
+
+1. **SEARCH FIRST:** Before starting any significant development, investigation, or implementation, search the RateHighway Notion knowledge base for relevant specifications, architecture, requirements, and previous decisions. Do not rely on assumptions or AI memory when documented information exists.
+2. **FOLLOW APPROVED KNOWLEDGE:** Use the latest approved Notion documentation to guide implementation. When documentation conflicts with code or other sources, identify the conflict and request clarification. Never silently override an approved decision.
+3. **DOCUMENT CHANGES:** Any work introducing or changing functionality, architecture, integrations, APIs, business rules, database structures, configuration requirements, or reusable troubleshooting knowledge MUST be documented in Notion.
+4. **UPDATE BEFORE CREATING:** Search for existing documentation before creating new pages. Update existing pages whenever possible. Avoid duplicates and clearly distinguish approved decisions from proposals.
+5. **DEFINITION OF DONE:** Significant development work is not considered complete until the corresponding Notion documentation has been updated. Include links to the relevant Notion pages in the final work summary and pull request.
+6. **NO SILENT EXCEPTIONS:** If Notion access is unavailable, report the issue and stop before making substantive changes unless an authorized person explicitly approves proceeding. Never claim documentation was updated unless the update was successfully completed.
+7. **SECURITY:** Respect Notion access permissions and never publish credentials, secrets, or unauthorized confidential information.
+
+### Required Workflow
+
+**Before work:** Search Notion → Review existing knowledge → Identify applicable requirements.
+
+**During work:** Follow approved specifications → Identify new knowledge and decisions.
+
+**After work:** Update Notion → Verify documentation → Provide links.
+
+### Completion Requirement
+
+Every significant development task must report:
+
+**Notion consulted:** Yes/No, with references.
+
+**Notion updated:** Yes/No, with page links or an explanation.
+
+**Documentation status:** Complete / Not required / Blocked.
+
+A task requiring documentation cannot be marked fully complete while its documentation remains outstanding.
+
+**This policy is mandatory for all RateHighway AI-assisted development.**
+
 This is the public technical source for a Draft Standard, not a deployed host.
 Read [README.md](README.md), [catalog.json](catalog.json) and the
 [agent quickstart](docs/agent-quickstart.md) before implementing a profile.
