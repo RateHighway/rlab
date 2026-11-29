@@ -1,5 +1,13 @@
 # Changelog
 
+## RLAB-PAGE-0.4 host status corrected - 2026-11-29
+
+- The 0.4 profile documents no longer say that no host supports 0.4.
+  RevenueLab.build, RateHighway's builder hosting, accepts and shows
+  `RLAB-PAGE-0.4` pages beside `RLAB-PAGE-READONLY-0.2` pages under central
+  admission. No other host is known to support 0.4. The profile stays a
+  Draft Standard in development; no schema or rule changes.
+
 ## Saved page prompt - 2026-11-21
 
 - Added [Save the prompt that built the page](docs/page-prompt.md): a page's

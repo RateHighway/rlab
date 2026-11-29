@@ -16,8 +16,8 @@ Use [`RLAB-PAGE-0.4`](../profiles/browser-0.4/README.md) for a page that saves
 Utilization 4 location group and car group changes. It is the 0.2 page plus a
 required `preview` field and the `utilization.manage` permission, which allows
 those group changes and their undo, nothing else. It is a Draft Standard in
-development: no host supports it yet, so do not tell a builder a 0.4 page can
-run live until their host says so. Use `RLAB-DECLARATIVE-DESIGN-0.3` for validating or studying
+development. RevenueLab.build, RateHighway's builder hosting, shows 0.4 pages beside 0.2 pages; no other host is known to support 0.4, so do not tell a builder a 0.4 page can
+run live on another host until that host says so. Use `RLAB-DECLARATIVE-DESIGN-0.3` for validating or studying
 declarative page designs. It cannot execute an action, run a workflow or
 schedule a job.
 

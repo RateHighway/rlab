@@ -2,7 +2,7 @@
 
 **Draft Standard 0.4, in development | 2026-11-19 | Profile `RLAB-PAGE-0.4`**
 
-No host supports this profile yet. `RLAB-PAGE-READONLY-0.2` is unchanged and
+RevenueLab.build, RateHighway's builder hosting, shows 0.4 pages beside 0.2 pages; no other host is known to support 0.4. `RLAB-PAGE-READONLY-0.2` is unchanged and
 stays supported. `RLAB-DECLARATIVE-DESIGN-0.3` is a separate design-only
 profile; 0.4 is the next browser-page version, not a successor to 0.3.
 

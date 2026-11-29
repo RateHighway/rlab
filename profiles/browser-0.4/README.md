@@ -1,7 +1,7 @@
 # Browser Page Profile 0.4
 
 **Draft Standard 0.4, in development:** `RLAB-PAGE-0.4`, standard version
-`0.4`, host API `0.4.0`. No host supports it yet.
+`0.4`, host API `0.4.0`. RevenueLab.build, RateHighway's builder hosting, shows 0.4 pages beside 0.2 pages; no other host is known to support 0.4.
 
 0.4 is the 0.2 browser page with two additions:
 

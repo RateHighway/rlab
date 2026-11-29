@@ -2,7 +2,7 @@
 
 Sample 0.1.0 for RevenueLab Draft Standard 0.4 (`RLAB-PAGE-0.4`, in
 development). The publisher, support address, Location AAA and every group
-name are invented. No host supports 0.4 yet.
+name are invented. RevenueLab.build shows 0.4 pages; no other host is known to support 0.4.
 
 **Purpose.** Show how a 0.4 page lists and changes the car groups of one
 Utilization 4 location. A car group is a named set of car class codes (for

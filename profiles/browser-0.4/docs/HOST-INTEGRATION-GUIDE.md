@@ -6,8 +6,8 @@ Everything in the [0.2 host integration guide](../../browser-readonly-0.2/docs/H
 still applies: isolated page origins, CSP, exact-origin messaging, the bridge
 messages, short-lived scoped tokens, a gateway that checks every request, and
 [RLAB-CENTRAL-ADMISSION-1](../../../docs/central-registration.md) for official
-hosts. This guide covers only what 0.4 adds. No host supports 0.4 yet; do not
-advertise support until you have built and tested it.
+hosts. This guide covers only what 0.4 adds. RevenueLab.build supports 0.4 beside
+0.2. Do not advertise support in your own host until you have built and tested it.
 
 ## 1. Support 0.2 and 0.4 side by side
 

@@ -373,7 +373,7 @@
       "id": "RLAB-PAGE-0.4",
       "standardVersion": "0.4",
       "maturity": "draft",
-      "runtimeStatus": "browser-page-source; in development; no host supports it yet",
+      "runtimeStatus": "browser-page-source; in development; hosted on RevenueLab.build",
       "root": "profiles/browser-0.4",
       "schemas": [
         {
@@ -407,19 +407,19 @@
       "files": [
         {
           "path": "profiles/browser-0.4/README.md",
-          "sha256": "d4c198422b97f140a2fccb38ac29cee163ae3bae4768a9416ac5e71e1fa80024"
+          "sha256": "7f07e66506b515d8c07b9a48b0a4cd1ca0401cbc2ffde2c7b845a5b82b763282"
         },
         {
           "path": "profiles/browser-0.4/docs/DEVELOPER-GUIDE.md",
-          "sha256": "3ae771221a8944fa2c443953c1f0a86e46daee008e80827f17cf00f80ec8a3fa"
+          "sha256": "7bf5c2bc9d9de0f1d6173b2fdb492a9be9ca234fc41dd52f84a593306e5e0eed"
         },
         {
           "path": "profiles/browser-0.4/docs/HOST-INTEGRATION-GUIDE.md",
-          "sha256": "d3e64273fa657653f1cf29480aa060a06025d74a5495a85506e8e7ccc8e4f065"
+          "sha256": "4908d6cc7f62b62c09e0bce2dc536d617cd883b9bfeea58907d71c85c7c0f9e7"
         },
         {
           "path": "profiles/browser-0.4/docs/RLAB-PAGE-STANDARD.md",
-          "sha256": "3658226db0e0c4537fc1b234fdf8693eec3e34f04726e195cce4054545c7dd81"
+          "sha256": "543da2826f0f4ac8f33769cc1f89bf2f25b3fb0d306d89c9502c1bb7df46b68e"
         },
         {
           "path": "profiles/browser-0.4/examples/group-manager/LICENSE.txt",
@@ -431,7 +431,7 @@
         },
         {
           "path": "profiles/browser-0.4/examples/group-manager/README.md",
-          "sha256": "5008648d463555816bd9abaeb5d9f60ed8ebf5725cb84dfb0f9baf3bb464f12d"
+          "sha256": "94e87bb030716618027bedade16c4a9375b47894148a3d196d649b62e1f9f070"
         },
         {
           "path": "profiles/browser-0.4/examples/group-manager/app/assets/page.css",
