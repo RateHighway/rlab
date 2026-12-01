@@ -139,6 +139,16 @@ cannot open the page and capture it, say so. Tell the person how to take the
 two screenshots at the sizes and paths above. Never supply an invented image in
 their place.
 
+On RevenueLab.build, an agent connected to the signed-in RevenueLab connector
+can let RevenueLab take the two images. Check before uploading
+(`revenuelab_review_page`) opens the page in a sealed test browser with sample
+data. When the check finishes, its status returns both images at the paths and
+sizes above, with a suggested alt text and download links that expire in 15
+minutes. Save them in the page, add the `preview` field, make a new ZIP and
+check it again. The images show the page as it first opens, before anyone
+presses a button. Look at both before you use them. If they do not show what
+the page is for, take the screenshots yourself. Other hosts may not offer this.
+
 ## Limits
 
 - In 0.2 this is a convention inside existing metadata. The 0.2 schema does
