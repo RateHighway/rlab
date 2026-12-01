@@ -407,11 +407,11 @@
       "files": [
         {
           "path": "profiles/browser-0.4/README.md",
-          "sha256": "7f07e66506b515d8c07b9a48b0a4cd1ca0401cbc2ffde2c7b845a5b82b763282"
+          "sha256": "07b0b98a43816daa15728fe8eac49854f7a89c1f819b05b22afbc91561e3bb12"
         },
         {
           "path": "profiles/browser-0.4/docs/DEVELOPER-GUIDE.md",
-          "sha256": "7bf5c2bc9d9de0f1d6173b2fdb492a9be9ca234fc41dd52f84a593306e5e0eed"
+          "sha256": "3e8977ee17a97defbb0fffe15120943c8d30c83c1eb6879dbcd0518c62b1fa0d"
         },
         {
           "path": "profiles/browser-0.4/docs/HOST-INTEGRATION-GUIDE.md",
@@ -419,7 +419,7 @@
         },
         {
           "path": "profiles/browser-0.4/docs/RLAB-PAGE-STANDARD.md",
-          "sha256": "543da2826f0f4ac8f33769cc1f89bf2f25b3fb0d306d89c9502c1bb7df46b68e"
+          "sha256": "1cfea1a99287bae3afd782569beea56022a6367bdc2aa2ef08dac041ae8f2c94"
         },
         {
           "path": "profiles/browser-0.4/examples/group-manager/LICENSE.txt",

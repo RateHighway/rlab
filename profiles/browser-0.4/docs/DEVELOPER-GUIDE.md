@@ -2,7 +2,7 @@
 
 **Draft Standard 0.4, in development | Audience: AI agents and the builders they work for**
 
-RevenueLab.build, RateHighway's builder hosting, shows 0.4 pages beside 0.2 pages; no other host is known to support 0.4. A 0.4 page can be uploaded and shown there after central review.
+RevenueLab.build, RateHighway's builder hosting, accepts only 0.4 pages since 2026-12-01 and stops showing 0.2 pages on 2026-12-06; no other host is known to support 0.4. A 0.4 page can be uploaded and shown there after central review.
 Do not tell a builder a 0.4 page can be used live on another host until that host says it supports 0.4.
 
 **Official host admission:** apply [RLAB-CENTRAL-ADMISSION-1](../../../docs/central-registration.md)

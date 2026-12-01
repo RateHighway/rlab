@@ -10,13 +10,15 @@ instructions.
 
 Use `RLAB-PAGE-READONLY-0.2` for the supplied read-only browser package and
 its isolated host protocol. It includes page assets and package checks, not
-a host application. It is still the target for every page that only reads.
+a host application. It remains the target for a page that only reads on a
+host that supports it. RevenueLab.build accepts only `RLAB-PAGE-0.4`, so build
+every page for RevenueLab.build to 0.4, including a page that only reads.
 
 Use [`RLAB-PAGE-0.4`](../profiles/browser-0.4/README.md) for a page that saves
 Utilization 4 location group and car group changes. It is the 0.2 page plus a
 required `preview` field and the `utilization.manage` permission, which allows
 those group changes and their undo, nothing else. It is a Draft Standard in
-development. RevenueLab.build, RateHighway's builder hosting, shows 0.4 pages beside 0.2 pages; no other host is known to support 0.4, so do not tell a builder a 0.4 page can
+development. RevenueLab.build, RateHighway's builder hosting, accepts only 0.4 pages since 2026-12-01 and stops showing 0.2 pages on 2026-12-06; no other host is known to support 0.4, so do not tell a builder a 0.4 page can
 run live on another host until that host says so. Use `RLAB-DECLARATIVE-DESIGN-0.3` for validating or studying
 declarative page designs. It cannot execute an action, run a workflow or
 schedule a job.
