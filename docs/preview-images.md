@@ -145,9 +145,13 @@ can let RevenueLab take the two images. Check before uploading
 data. When the check finishes, its status returns both images at the paths and
 sizes above, with a suggested alt text and download links that expire in 15
 minutes. Save them in the page, add the `preview` field, make a new ZIP and
-check it again. The images show the page as it first opens, before anyone
-presses a button. Look at both before you use them. If they do not show what
-the page is for, take the screenshots yourself. Other hosts may not offer this.
+check it again. The images show the page as it first opens. If the page shows
+its result only after a button, send that button's selector as `previewAction`
+with the check, for example `#load-report`. The images are then taken after the
+check fills any empty fields with sample values and presses that one button
+once. It changes only the images, never the check's result. Look at both images before you use them. If
+they do not show what the page is for, take the screenshots yourself. Other
+hosts may not offer this.
 
 ## Limits
 
