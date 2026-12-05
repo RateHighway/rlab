@@ -19,6 +19,10 @@ PROFILES = (
     ('browser-0.4', 'RLAB-PAGE-0.4', '0.4',
      'browser-page-source; in development; hosted on RevenueLab.build', ('group-manager',),
      ('rlab.py',)),
+    # Saved page settings (pageSettings). Appended so earlier catalog entries keep their order.
+    ('browser-0.5', 'RLAB-PAGE-0.5', '0.5',
+     'browser-page-source; in development; no host supports it yet', ('group-manager',),
+     ('rlab.py', 'page_settings.py')),
 )
 OMIT = {'.git', '.venv', '__pycache__', 'build', 'tutorial-output'}
 PUBLIC_ROOT_FILES = {

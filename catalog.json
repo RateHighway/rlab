@@ -9,7 +9,7 @@
     "branch": "master",
     "validator": {
       "path": "tools/validate_registered_page.py",
-      "sha256": "bbf126ad4bb1e75440b21d986256c58b9a0968b9e575e3cf8ff053f02fc95006"
+      "sha256": "fa59cf2bd5c3e6cfdf2b40ae22835f16262c08ca94b1c325c96742e15177c727"
     },
     "schemas": [
       {
@@ -18,7 +18,7 @@
       },
       {
         "path": "schemas/registration-record.schema.json",
-        "sha256": "3a3ca533ef33f21f3221c6e91748b9c9128d846d990588604e981b2eac37d2b7"
+        "sha256": "e97ee489a9345dced58a065a7df24a318ef2e098afae1ccdc0aa59a9e9e6f3fa"
       }
     ]
   },
@@ -480,6 +480,200 @@
         {
           "path": "profiles/browser-0.4/tools/rlab.py",
           "sha256": "52366e6b71933361c6fc0934de94b25adc8f916dcf5d9fb9bb8c1c8c14b26a2e"
+        }
+      ]
+    },
+    {
+      "id": "RLAB-PAGE-0.5",
+      "standardVersion": "0.5",
+      "maturity": "draft",
+      "runtimeStatus": "browser-page-source; in development; no host supports it yet",
+      "root": "profiles/browser-0.5",
+      "schemas": [
+        {
+          "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
+          "sha256": "41454419c3a2b6c9f3320f6be326c1679fb19b9d0f24f1c2e847d7006d0b48a1",
+          "id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
+          "documentSchemaIdentifier": null
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
+          "sha256": "594fe14c4adf9df7944b577555893c5862d93de520531a65a1e53017e575190c",
+          "id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
+          "documentSchemaIdentifier": null
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/rlab-host-0.5.schema.json",
+          "sha256": "e64ee5cdbec012b51138ee78285176c6b44b2e2cf2527025a725064d663a37a5",
+          "id": null,
+          "documentSchemaIdentifier": null
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/rlab-page-manifest-0.5.schema.json",
+          "sha256": "e70252229ca90190d0f49993d5a4cd861efa5690be513924106daba7dbf0951a",
+          "id": "https://revenuelab.ratehighway.com/schemas/rlab-page/0.5/schema.json",
+          "documentSchemaIdentifier": "https://revenuelab.ratehighway.com/schemas/rlab-page/0.5/schema.json"
+        }
+      ],
+      "examples": [
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/rlab-page.json",
+          "sha256": "4c8756771a8122f9b6f01884ddfdbebdc98bf418445b8913d8b749236cd0b2bb",
+          "pageId": "com.example.group-manager",
+          "pageVersion": "0.1.0",
+          "schemaIdentifier": "https://revenuelab.ratehighway.com/schemas/rlab-page/0.5/schema.json"
+        }
+      ],
+      "tools": [
+        {
+          "path": "profiles/browser-0.5/tools/rlab.py",
+          "sha256": "0122c89e165c091d31b396d993879189787c21d7359927e2ff59dc6e7471f93d"
+        },
+        {
+          "path": "profiles/browser-0.5/tools/page_settings.py",
+          "sha256": "de0a04708f34c49772021b5b1bf7ef6caeba545ef29ff4a41d38e544d68a2cde"
+        }
+      ],
+      "files": [
+        {
+          "path": "profiles/browser-0.5/README.md",
+          "sha256": "112350b9d02fec6fa085d7ec924de76ea5554f406f1abbb40930b3e6f2bd3081"
+        },
+        {
+          "path": "profiles/browser-0.5/docs/DEVELOPER-GUIDE.md",
+          "sha256": "f5a330f6fb1d0446264e41b6a2a3ac88a312360b8f665c497d89f5f3af5d5a56"
+        },
+        {
+          "path": "profiles/browser-0.5/docs/HOST-INTEGRATION-GUIDE.md",
+          "sha256": "275a985e9e3b788ae49611e5d21dc21b6d92deec8b07e451209c10fb8d4c897e"
+        },
+        {
+          "path": "profiles/browser-0.5/docs/RLAB-PAGE-STANDARD.md",
+          "sha256": "ebf445645a67dfdba789751ed9bb29decf0614f4b134425ae2d48620fe62f63e"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/NOTICE.txt",
+          "sha256": "33a33d8dea12b06d9839a02e13b02d1dbf15dcbb7de002082388d0b35944fd9a"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/README.md",
+          "sha256": "34de77b709ced4b64377968ab15c53543bce213269e86a3db47f4e4a1697fa43"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/app/assets/page.css",
+          "sha256": "b6630546f0cf40e5fc26ce2b5828a00ce76b31c222ec94f7ec37fce0f0aa632b"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/app/assets/page.js",
+          "sha256": "f23e748ec03053bcc6c8cacb1f8b6e23ca1b3a3f70366ca27995cb34b7c2b2e0"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/app/assets/preview/mockup.png",
+          "sha256": "d7228acf3f841a7faad3dc705c7ed587e7012e4fb335a3922c026b43cc3839b8"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/app/assets/preview/thumbnail.png",
+          "sha256": "b29caa6400f97315ee10b9a3bcff53abd54a19187f634e262ef8b74622008001"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/app/index.html",
+          "sha256": "51667657368c775a9bbf44111e3c574d2e5e95ab97a9bda9354b4674d092d516"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/group-manager/rlab-page.json",
+          "sha256": "4c8756771a8122f9b6f01884ddfdbebdc98bf418445b8913d8b749236cd0b2bb"
+        },
+        {
+          "path": "profiles/browser-0.5/examples/host-capabilities.json",
+          "sha256": "2bb6bcae5bf2f53ff5d19804f87e083faef40a2b3eb22b3dedb86eb81af0af08"
+        },
+        {
+          "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
+          "sha256": "c8709bab171f455b0ac4d1efc7e85fe8b96adea440616b3075f47ad202fc72ab"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
+          "sha256": "affbdad676ffac3086e5ffa9acc5f6490c01e7908241b971e395c95b711c425c"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/expected.json",
+          "sha256": "1937649fad06d06353550b955f83f438a6035c6b5b57e3ce8ce2cedf36a66a34"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook.declaration.json",
+          "sha256": "f183bd42d033ab0a490ffd2a94c1da4ffb8adb5fed7894cc73582f0b0ba3be4a"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/host-advertisement.disabled.json",
+          "sha256": "400c1c4bbb7a388867522a5b1fb8e7f6a8134588ed5efa4cc3d9e2b14cc88ba5"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/host-advertisement.synthetic-enabled.json",
+          "sha256": "c6bd02b34527897186db882486240d92561350e4a8b54eccb2982f19c537cc2f"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/invalid-initial.declaration.json",
+          "sha256": "89d3b254cf8363f2980dea2c7384f374a0985edfd97e33c67cbf7367a9ec5373"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py",
+          "sha256": "3c97f7123c5b2adaf2348f76170999acece1e6cba7195995255f20195b7e0f08"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/malformed.declaration.json",
+          "sha256": "18ca5b21bbb42e8ada38c4a58c9ca4dd51734eefb9fe3f4f9a4be8fe056c98a2"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/messages.json",
+          "sha256": "295e9ee0f59f7cc9e4bc5f0f86451394fb206b3f7bdbf3a0f92cae0f7e61006c"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/over-limit.declaration.json",
+          "sha256": "48ea5933355368b76f195940bef5e283c822b997e55d11b6fd839b373eb615af"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/unsupported.declaration.json",
+          "sha256": "6d7ad68db0984a3e608a12b475feee69c1f1a2b6af9709309fe55708909eb47b"
+        },
+        {
+          "path": "profiles/browser-0.5/requirements.txt",
+          "sha256": "adc9b8b95fa19d2a39d605a300241cf767ce34b2053b60f809b2abb0a4205a2e"
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
+          "sha256": "41454419c3a2b6c9f3320f6be326c1679fb19b9d0f24f1c2e847d7006d0b48a1"
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
+          "sha256": "594fe14c4adf9df7944b577555893c5862d93de520531a65a1e53017e575190c"
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/rlab-host-0.5.schema.json",
+          "sha256": "e64ee5cdbec012b51138ee78285176c6b44b2e2cf2527025a725064d663a37a5"
+        },
+        {
+          "path": "profiles/browser-0.5/schemas/rlab-page-manifest-0.5.schema.json",
+          "sha256": "e70252229ca90190d0f49993d5a4cd861efa5690be513924106daba7dbf0951a"
+        },
+        {
+          "path": "profiles/browser-0.5/tests/test_page_settings.py",
+          "sha256": "97c0aeafc79144c75b11fe6a037b91e980404cb52d10be40770a97470eb8d727"
+        },
+        {
+          "path": "profiles/browser-0.5/tests/test_rlab.py",
+          "sha256": "0a5aa02a5e320289234e027c953977446b2dc522f767384b279e474ffee14107"
+        },
+        {
+          "path": "profiles/browser-0.5/tools/page_settings.py",
+          "sha256": "de0a04708f34c49772021b5b1bf7ef6caeba545ef29ff4a41d38e544d68a2cde"
+        },
+        {
+          "path": "profiles/browser-0.5/tools/rlab.py",
+          "sha256": "0122c89e165c091d31b396d993879189787c21d7359927e2ff59dc6e7471f93d"
         }
       ]
     }

@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "required": true,
+  "fields": [
+    {"key": "daysAhead", "label": "Days ahead", "type": "integer", "minimum": 1, "maximum": 90, "initial": 14}
+  ]
+}

@@ -1,0 +1,2 @@
+{"capability": "com.ratehighway.rlab.page-settings", "version": "1.0.0", "status": "supported",
+ "limits": {"fields": 32, "valueBytes": 8192, "effectiveBytes": 65536}}

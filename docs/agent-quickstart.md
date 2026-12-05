@@ -19,7 +19,16 @@ Utilization 4 location group and car group changes. It is the 0.2 page plus a
 required `preview` field and the `utilization.manage` permission, which allows
 those group changes and their undo, nothing else. It is a Draft Standard in
 development. RevenueLab.build, RateHighway's builder hosting, accepts only 0.4 pages since 2026-12-01 and stops showing 0.2 pages on 2026-12-06; no other host is known to support 0.4, so do not tell a builder a 0.4 page can
-run live on another host until that host says so. Use `RLAB-DECLARATIVE-DESIGN-0.3` for validating or studying
+run live on another host until that host says so.
+
+[`RLAB-PAGE-0.5`](../profiles/browser-0.5/README.md) is 0.4 plus saved
+personal page settings: a top-level `pageSettings` field naming the display
+choices a host may remember for each viewer. No host supports 0.5 yet, and
+RevenueLab.build refuses 0.5 uploads, so do not build a page for RevenueLab.build
+to 0.5 until that host says it accepts 0.5. Until then, keep display controls
+visit-only in a 0.4 page and tell the viewer "Changes last for this visit."
+
+Use `RLAB-DECLARATIVE-DESIGN-0.3` for validating or studying
 declarative page designs. It cannot execute an action, run a workflow or
 schedule a job.
 

@@ -39,7 +39,7 @@ Structural checking and central admission answer different questions:
 | Central admission | Are these exact bytes registered, currently permitted for this host and bound to an approved, active, unexpired deployment for the requested purpose? |
 
 `RLAB-CENTRAL-ADMISSION-1` is an overlay. It adds no fields to the closed
-Draft 0.2, 0.3 or 0.4 page manifests and does not weaken unknown-field rejection.
+versioned page manifests and does not weaken unknown-field rejection.
 Existing `offline-passed` and `design-checked` results remain structural
 evidence. They do not grant admission.
 
@@ -53,6 +53,14 @@ admitted for **display**. A 0.4 page may ask to change Utilization 4 groups
 (`utilization.manage`); that permission is decided by the host for each person
 and each request, never by admission, so a 0.4 page is admitted under exactly
 the same rules as a 0.2 page and gains nothing from being admitted.
+
+The proposed browser profile 0.5 adds a host compatibility check to display
+admission. Pass the actual target host release’s capability document with
+`--host-capabilities`. The host operator supplies this document from trusted
+configuration. A page cannot supply it. A missing or mismatched host document
+refuses display. A page requiring settings must receive a supported response
+from that host. The same package, source, approved placement and lease checks
+still apply. Retention audits can inspect a 0.5 package without granting display.
 
 For the browser profiles, central admission accepts **bundled delivery only**.
 The legacy structural schema also describes remote-URL delivery, but that

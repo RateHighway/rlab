@@ -4,6 +4,8 @@ A dispatcher opens Fleet Outlook every morning and changes the forecast from 14 
 
 **Available today on RevenueLab.build:** You can build the controls and try them with sample data during one visit. Browser profile 0.4 has no host operation to save personal page settings. Tell the viewer “Changes last for this visit.” The steps below describe the planned host capability. Use persistent controls only after the target host advertises a versioned contract for them.
 
+The proposed browser profile 0.5 defines the `pageSettings` manifest field. Authors can check required and optional settings locally using the [profile guide](../profiles/browser-0.5/README.md) and [synthetic Fleet Outlook fixture](../profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py). RevenueLab.build currently accepts the published 0.4 profile.
+
 ## Choose what the page should remember
 
 Give each display choice a stable key, a label, allowed values and a starting value. This is a worksheet for a synthetic Fleet Outlook page. Keep it in the editable source or build notes. The table is not manifest syntax.

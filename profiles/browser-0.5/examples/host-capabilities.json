@@ -1,0 +1,48 @@
+{
+  "hostId": "com.example.host",
+  "name": "Example 0.5 host fixture (not a live service)",
+  "standardVersions": [
+    "0.5"
+  ],
+  "profiles": [
+    "RLAB-PAGE-0.5"
+  ],
+  "hostApiVersion": "0.5.0",
+  "deliveryModes": [
+    "bundle"
+  ],
+  "permissions": [
+    "context.read",
+    "utilization.read",
+    "utilization.manage"
+  ],
+  "contextKeys": [
+    "environment",
+    "locale"
+  ],
+  "services": [
+    {
+      "id": "com.ratehighway.utilization4.query",
+      "version": "1.0.0"
+    }
+  ],
+  "limits": {
+    "compressedBytes": 25000000,
+    "expandedBytes": 100000000,
+    "fileBytes": 25000000,
+    "entries": 2000,
+    "pathCharacters": 240
+  },
+  "documentationUrl": "https://example.com/developers",
+  "supportUrl": "https://example.com/support",
+  "pageSettings": {
+    "capability": "com.ratehighway.rlab.page-settings",
+    "version": "1.0.0",
+    "status": "unavailable",
+    "limits": {
+      "fields": 32,
+      "valueBytes": 8192,
+      "effectiveBytes": 65536
+    }
+  }
+}

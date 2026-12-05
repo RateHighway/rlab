@@ -1,0 +1,11 @@
+{
+  "about": "Expected outcome of each synthetic declaration fixture when an RLAB-PAGE-0.5 page carries it in the top-level pageSettings field. The package checker (tools/rlab.py), upload preflight and central review must all give these results. withoutAdvertisement: host document with no pageSettings field, or with host-advertisement.disabled.json (status unavailable); both mean unavailable, today's state on every host. withSyntheticEnabled: host document whose pageSettings is host-advertisement.synthetic-enabled.json (status supported), used only in tests; no live host supports it.",
+  "fixtures": {
+    "fleet-outlook.declaration.json": {"withoutAdvertisement": "visit-only", "withSyntheticEnabled": "enabled"},
+    "over-limit.declaration.json": {"withoutAdvertisement": "RL021", "withSyntheticEnabled": "RL021"},
+    "malformed.declaration.json": {"withoutAdvertisement": "RL020", "withSyntheticEnabled": "RL020"},
+    "duplicate.declaration.json": {"withoutAdvertisement": "RL022", "withSyntheticEnabled": "RL022"},
+    "unsupported.declaration.json": {"withoutAdvertisement": "RL024", "withSyntheticEnabled": "RL024"},
+    "invalid-initial.declaration.json": {"withoutAdvertisement": "RL023", "withSyntheticEnabled": "RL023"}
+  }
+}

@@ -1,5 +1,27 @@
 # Changelog
 
+## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
+
+- Added [`profiles/browser-0.5/`](profiles/browser-0.5/README.md), Draft
+  Standard 0.5, in development. It is the published 0.4 profile plus the
+  essential top-level manifest field `pageSettings` (capability
+  `com.ratehighway.rlab.page-settings`, [contract 1.0](profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md))
+  and the typed host-document field `pageSettings` with `status`
+  `supported` or `unavailable` (absent means unavailable).
+- A new profile, not a 0.4 extension: 0.4 treats `extensions` as
+  nonessential metadata, so a 0.4 host could show a page that needs saved
+  settings. Every 0.4 checker refuses a 0.5 manifest; the 0.5 tests and the
+  repository check prove it with the published 0.4 checker.
+- `tools/page_settings.py` (RL020 to RL026, RL007 for a malformed host field),
+  closed declaration and host-field schemas, 8,192-byte stored-record and
+  65,536-byte effective-view limits, a canonical digest, host/page messages
+  with session and sequence checks in both directions, synthetic fixtures and
+  `fixtures/page-settings/make_fleet_outlook_page.py`, which generates a real
+  0.5 page carrying the declaration.
+- Published 0.4 and 0.2 files are unchanged. No host supports 0.5;
+  RevenueLab.build accepts only 0.4. The example host document says
+  `unavailable`.
+
 ## Builder guidance for personal page settings - 2026-12-05
 
 - Added a [Fleet Outlook worksheet](docs/page-settings.md) and documented the boundary of browser 0.4. The walkthrough distinguishes visit-only controls from a future versioned persistence capability. This documentation revision introduces no new manifest fields or permissions.
