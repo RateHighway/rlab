@@ -8,6 +8,7 @@ h1 { margin: .25rem 0; font-size: 1.75rem; }
 .status-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-height: 2.75rem; }
 .status { margin: 0; font-weight: 600; }
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin: 1rem 0; }
+.settings[hidden] { display: none; }
 .settings h2 { grid-column: 1 / -1; margin: 0; }
 .field { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; margin: 0; min-width: 0; }
 .field legend { font-weight: 600; padding: 0 .25rem; }
