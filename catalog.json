@@ -492,7 +492,7 @@
       "schemas": [
         {
           "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
-          "sha256": "41454419c3a2b6c9f3320f6be326c1679fb19b9d0f24f1c2e847d7006d0b48a1",
+          "sha256": "4f8caf8a84be2fa070d160ac89e8edf30a423140866d7a26b296e9d728414371",
           "id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
           "documentSchemaIdentifier": null
         },
@@ -604,6 +604,10 @@
           "sha256": "1937649fad06d06353550b955f83f438a6035c6b5b57e3ce8ce2cedf36a66a34"
         },
         {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook-source.zip",
+          "sha256": "f1fdd0716e86cc87a48b1edc0b8724e95289eb64e04b641b6b7a584207f022b5"
+        },
+        {
           "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook.declaration.json",
           "sha256": "f183bd42d033ab0a490ffd2a94c1da4ffb8adb5fed7894cc73582f0b0ba3be4a"
         },
@@ -669,7 +673,7 @@
         },
         {
           "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
-          "sha256": "41454419c3a2b6c9f3320f6be326c1679fb19b9d0f24f1c2e847d7006d0b48a1"
+          "sha256": "4f8caf8a84be2fa070d160ac89e8edf30a423140866d7a26b296e9d728414371"
         },
         {
           "path": "profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",

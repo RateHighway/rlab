@@ -2,9 +2,18 @@
 
 A dispatcher opens Fleet Outlook every morning and changes the forecast from 14 to 30 days. How can the page remember that choice across devices while a new colleague still sees the publisher’s 14-day view?
 
-**Available today on RevenueLab.build:** You can build the controls and try them with sample data during one visit. Browser profile 0.4 has no host operation to save personal page settings. Tell the viewer “Changes last for this visit.” The steps below describe the planned host capability. Use persistent controls only after the target host advertises a versioned contract for them.
+**Available today on RevenueLab.build:** You can build the controls and try them with sample data during one visit. Browser profile 0.4 has no host operation to save personal page settings. Tell the viewer “Changes last for this visit.” RevenueLab.build accepts only `RLAB-PAGE-0.4`.
 
-The proposed browser profile 0.5 defines the `pageSettings` manifest field. Authors can check required and optional settings locally using the [profile guide](../profiles/browser-0.5/README.md) and [synthetic Fleet Outlook fixture](../profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py). RevenueLab.build currently accepts the published 0.4 profile.
+**Candidate, not live:** Draft browser profile 0.5 adds the `pageSettings` manifest field and the page settings capability `com.ratehighway.rlab.page-settings` 1.0.0. It has been exercised only on local test hosts with synthetic data. Check the capability advertised by the host you use. The published 0.4 checker refuses a 0.5 page. Conforming 0.4 hosts must refuse it before display, and RevenueLab.build refuses 0.5 uploads until it releases the capability. Use persistent controls only after the target host advertises `"status": "supported"` for this contract.
+
+| Candidate file | What it gives you |
+| --- | --- |
+| [Settings contract](../profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md) | Declaration rules, negotiation, digest, messages and error codes |
+| [`fleet-outlook.declaration.json`](../profiles/browser-0.5/fixtures/page-settings/fleet-outlook.declaration.json) | The five-field Fleet Outlook declaration |
+| [`sdk/rlab-page-settings.js`](../profiles/browser-0.5/sdk/rlab-page-settings.js) | The settings helper a page ships in `app/assets/`: load once, autosave, retry, conflicts and reset |
+| [`fleet-outlook/app/`](../profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/) | The working page, its control bindings in `assets/page.js` and two captured previews |
+| [`make_fleet_outlook_page.py`](../profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py) | Writes the source folder, the one-ZIP upload and the package, and prints their SHA-256 digests. Declares `"required": true` unless you pass `--optional` |
+| [`tests/settings-controller.test.cjs`](../profiles/browser-0.5/tests/settings-controller.test.cjs) | Shows the helper sends nothing before the first read, saves only edits and stays visit-only without a host |
 
 ## Choose what the page should remember
 
@@ -20,7 +29,7 @@ Store only the choices needed to draw the view. Leave reservation records, price
 
 ## Load the view and save a change
 
-Once the host supports settings, use the declaration and control bindings from its published contract.
+On a host that supports the 0.5 capability, declare the fields in `pageSettings`, ship the helper and bind each control with `bindControl`. Fleet Outlook’s `page.js` shows the complete binding.
 
 1. **Open the page.** Ask the host for the effective settings of the signed-in viewer on this page. Wait before drawing the controls or running a query that depends on them. Apply the result without triggering a save. Opening or previewing a page creates no personal choices.
 2. **Edit one field.** If Alex chooses 30 days and turns totals off, save just those two choices. Leave Group by inherited. An explicit choice still counts when it equals the current default. Preserve values such as off and zero wherever the field allows them.
@@ -31,13 +40,13 @@ The host resolves the person, page instance, site and organization from authoriz
 
 ## Set the first view as the publisher
 
-In the planned publisher workflow, open **Your Pages → Page defaults** for Fleet Outlook on the intended site. Choose 14 days, Vehicle class and totals on. Preview the page as a first-time viewer, review the changes and select **Publish defaults**. Normal edits while viewing the page change only your own view.
+In the candidate publisher workflow, open **Your Pages → Page defaults** for Fleet Outlook on the intended site. Choose 14 days, Vehicle class and totals on. Preview the page as a first-time viewer, review the changes and select **Publish defaults**. Normal edits while viewing the page change only your own view. An assistant may prepare the change, but only the person can select **Publish defaults**.
 
 Try a second publication with 7 days and grouping by location. A new viewer should see **7 days, Location, totals on**. Alex should see **30 days, Location, totals off**, including on another device. If Alex resets only Days ahead, the next view should show **7 days, Location, totals off**.
 
 ## Give the worksheet to your assistant
 
-> Build Fleet Outlook with the three controls in this worksheet and synthetic data. Check the target host’s supported settings contract. If it supports persistence, use its exact declaration and bindings, show save status, and test reopen and reset. Otherwise build a working visit-only preview, say so on the page, and keep the worksheet in the source for the upgrade.
+> Build Fleet Outlook with the controls in this worksheet and synthetic data. Check the target host’s profile and settings capability. If it advertises `com.ratehighway.rlab.page-settings` 1.0.0 as supported, build to `RLAB-PAGE-0.5` from the Fleet Outlook files above, keep the helper and declaration, show save status, and test reopen and reset. Otherwise, including RevenueLab.build today, build a working 0.4 visit-only page, say so on the page, and keep the worksheet in the source for the upgrade.
 
 **With a connected assistant**, use the public RevenueLab guide to search for “page settings persistence”. Ask it to check the supported profile and host capabilities before adding a field or requesting permission. The signed-in starter tool is `revenuelab_get_page_starter`. Reading a guide or getting a starter grants no settings access.
 
