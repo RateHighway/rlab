@@ -1,9 +1,12 @@
 """Generate the synthetic Fleet Outlook RLAB-PAGE-0.5 page that declares saved page settings.
 
 It copies the synthetic Car Group Manager example (examples/group-manager,
-with its real captured preview images), gives it the id
+for its licence and notice), replaces its page with the
+working Fleet Outlook reference in fleet-outlook/app/ plus the page settings SDK
+(sdk/rlab-page-settings.js -> app/assets/rlab-page-settings.js), gives it the id
 com.example.fleet-outlook, puts fleet-outlook.declaration.json in the
-top-level pageSettings field, and packs it with tools/rlab.py.
+top-level pageSettings field and in app/assets/page-settings.json, and packs it
+with tools/rlab.py. The Fleet Outlook overlay includes captures from the running sample.
 
     python -B fixtures/page-settings/make_fleet_outlook_page.py OUT_DIR            # required: true
     python -B fixtures/page-settings/make_fleet_outlook_page.py OUT_DIR --optional # required: false
@@ -49,8 +52,33 @@ def manifest(required=True):
     m = copy.deepcopy(m)
     m['id'], m['version'] = PAGE_ID, PAGE_VERSION
     m['name'] = 'Fleet Outlook (synthetic page-settings fixture)'
+    m['description'] = ('Synthetic RLAB-PAGE-0.5 reference: a sample fleet outlook whose display choices the host '
+                        'remembers for each signed-in viewer. Visit-only when opened directly.')
+    # Display settings only: no business data service and no permission beyond context.read.
+    m['permissions'] = {'requested': ['context.read'], 'required': ['context.read']}
+    m['services'] = []
+    m['preview']['thumbnail']['alt'] = 'Fleet Outlook showing its sample view controls.'
+    m['preview']['mockup']['alt'] = 'Fleet Outlook with sample fleet controls for days ahead, grouping, totals, utilization target and columns.'
     m['pageSettings'] = declaration(required)
     return m
+
+
+# The working Fleet Outlook reference (order CLAUDE-2026-12-04-03): its page files and the
+# page settings SDK are shipped INSIDE the source and the package, never loaded from elsewhere.
+APP_OVERLAY = HERE / 'fleet-outlook' / 'app'
+SDK = PROFILE / 'sdk' / 'rlab-page-settings.js'
+
+
+def _overlay(source, required):
+    for p in sorted(APP_OVERLAY.rglob('*')):
+        if p.is_file():
+            target = source / 'app' / p.relative_to(APP_OVERLAY)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(p.read_bytes())
+    (source / 'app/assets/rlab-page-settings.js').write_bytes(SDK.read_bytes())
+    # The page reads its own declaration: the same value as rlab-page.json pageSettings.
+    (source / 'app/assets/page-settings.json').write_text(
+        json.dumps(declaration(required), indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
 
 
 def _zip_folder(folder, destination):
@@ -69,6 +97,8 @@ def build(out_dir, required=True):
         raise ValueError('Output folder already exists; choose a new folder')
     source = out / 'source'
     shutil.copytree(PROFILE / 'examples/group-manager', source)
+    _overlay(source, required)
+    shutil.copyfile(APP_OVERLAY.parent / 'README.md', source / 'README.md')
     (source / 'rlab-page.json').write_text(json.dumps(manifest(required), indent=2, ensure_ascii=False) + '\n',
                                            encoding='utf-8', newline='\n')
     source_zip = out / 'source.zip'
