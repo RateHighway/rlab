@@ -179,6 +179,10 @@ one idempotency key per change and shows the service's messages unchanged.
 0.4 is a Draft Standard in development. RevenueLab.build, RateHighway's builder hosting, accepts only 0.4 pages since 2026-12-01 and stops showing 0.2 pages on 2026-12-06; no other host is known to support 0.4. Follow
 its [developer guide](../profiles/browser-0.4/docs/DEVELOPER-GUIDE.md).
 
+### Remember a viewer’s settings
+
+If a viewer wants the same filters on their next visit, start with a list of controls, allowed values and publisher defaults. Browser 0.4 supports an in-memory preview for one visit. Server-side saves need an advertised, versioned host capability. Follow [Remember a viewer’s page settings](page-settings.md) for a worked example with two viewers, reset and a document-only build.
+
 ## Upload to RevenueLab.build
 
 This section applies only to RevenueLab.build, the RateHighway-operated host.

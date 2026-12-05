@@ -110,6 +110,18 @@ the viewer's rights and the host's policy, checked on every request.
 Any other write, rate changes, personal reservation data and server execution.
 A page that needs any of these needs a later, separately versioned profile.
 
+### Personal page settings (informative)
+
+Browser profile 0.4 defines no operation to persist a viewer's display choices.
+A 0.4 page can keep controls in memory during the current visit.
+`utilization.manage` authorizes only the group operations defined above.
+Persistent preferences require a separately versioned declaration and host
+support. In that design the host loads publisher defaults and overlays only
+the viewer's explicit choices for this page instance, within its authorized
+site and organization. Resetting a choice restores inheritance.
+See the [builder walkthrough](../../../docs/page-settings.md) for the field
+worksheet, first-open behavior, autosave and test cases.
+
 ## 8. The service contract is separate
 
 The standard names the permission and the duties. The HTTP routes, request and

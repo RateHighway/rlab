@@ -33,6 +33,10 @@ required top-level `preview` field; in 0.2 declare them under the
 `com.ratehighway.rlab.preview` extensions key. Read
 [page preview images](preview-images.md). Never invent a preview image.
 
+## When a builder asks for persistence
+
+Read the [personal page settings worksheet](page-settings.md). Browser 0.4 has no personal settings write. Prepare visit-only controls with sample data until the target host advertises the versioned settings capability. The worksheet also works as an attachment for a document-only assistant.
+
 ## Help a builder upload to RevenueLab.build
 
 RevenueLab.build is a RateHighway-operated host. You need a RevenueLab account
