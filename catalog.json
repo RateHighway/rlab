@@ -608,6 +608,30 @@
           "sha256": "f183bd42d033ab0a490ffd2a94c1da4ffb8adb5fed7894cc73582f0b0ba3be4a"
         },
         {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/README.md",
+          "sha256": "6bee98ac16388a9c438f96a88c34e48649e106a45faf18cd3c183c5659362b9e"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/assets/page.css",
+          "sha256": "ffc8778fcbdcd427e535e397bc776562fdb6551d1da98fd491dfcf2f2a5a7980"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/assets/page.js",
+          "sha256": "59158c33f1148bdf162d2cabfddd5a94c11ad7963304a222ad9408c02aba0f98"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/assets/preview/mockup.png",
+          "sha256": "cfb2329614a7a859474a8b2b2cec412a8754e57daac7e9534bd3e45fa471f509"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/assets/preview/thumbnail.png",
+          "sha256": "f98c4b2a610818d40304502c1927346063c83e06192b3074732543ca9589d984"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/index.html",
+          "sha256": "596a13f612a47e226d605a1cf45bdab8243956a35709ad2e55c5e3e9a0edfab6"
+        },
+        {
           "path": "profiles/browser-0.5/fixtures/page-settings/host-advertisement.disabled.json",
           "sha256": "400c1c4bbb7a388867522a5b1fb8e7f6a8134588ed5efa4cc3d9e2b14cc88ba5"
         },
@@ -621,7 +645,7 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py",
-          "sha256": "3c97f7123c5b2adaf2348f76170999acece1e6cba7195995255f20195b7e0f08"
+          "sha256": "99c33826db685e65f68a902b951b54594e8e87cd54e7a14a64762d1510e07213"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/malformed.declaration.json",
@@ -658,6 +682,14 @@
         {
           "path": "profiles/browser-0.5/schemas/rlab-page-manifest-0.5.schema.json",
           "sha256": "e70252229ca90190d0f49993d5a4cd861efa5690be513924106daba7dbf0951a"
+        },
+        {
+          "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
+          "sha256": "2f5010222353ff8abd6d315b9069f6e13e9e2ec9c90398a9074089c4a45c743a"
+        },
+        {
+          "path": "profiles/browser-0.5/tests/client-required.test.cjs",
+          "sha256": "854d54ecf1bd5512ca18042b4f5dba97f00ed4e8077302352f17f74cfb022dc2"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",

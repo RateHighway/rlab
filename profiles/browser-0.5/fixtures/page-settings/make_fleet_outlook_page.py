@@ -1,13 +1,12 @@
 """Generate the synthetic Fleet Outlook RLAB-PAGE-0.5 page that declares saved page settings.
 
 It copies the synthetic Car Group Manager example (examples/group-manager,
-for its licence, notice and preview image files), replaces its page with the
+for its licence and notice), replaces its page with the
 working Fleet Outlook reference in fleet-outlook/app/ plus the page settings SDK
 (sdk/rlab-page-settings.js -> app/assets/rlab-page-settings.js), gives it the id
 com.example.fleet-outlook, puts fleet-outlook.declaration.json in the
 top-level pageSettings field and in app/assets/page-settings.json, and packs it
-with tools/rlab.py. The preview images are still the Car Group Manager captures:
-capture Fleet Outlook previews from the running page before any real upload.
+with tools/rlab.py. The Fleet Outlook overlay includes captures from the running sample.
 
     python -B fixtures/page-settings/make_fleet_outlook_page.py OUT_DIR            # required: true
     python -B fixtures/page-settings/make_fleet_outlook_page.py OUT_DIR --optional # required: false
@@ -58,6 +57,8 @@ def manifest(required=True):
     # Display settings only: no business data service and no permission beyond context.read.
     m['permissions'] = {'requested': ['context.read'], 'required': ['context.read']}
     m['services'] = []
+    m['preview']['thumbnail']['alt'] = 'Fleet Outlook showing its sample view controls.'
+    m['preview']['mockup']['alt'] = 'Fleet Outlook with sample fleet controls for days ahead, grouping, totals, utilization target and columns.'
     m['pageSettings'] = declaration(required)
     return m
 
@@ -97,6 +98,7 @@ def build(out_dir, required=True):
     source = out / 'source'
     shutil.copytree(PROFILE / 'examples/group-manager', source)
     _overlay(source, required)
+    shutil.copyfile(APP_OVERLAY.parent / 'README.md', source / 'README.md')
     (source / 'rlab-page.json').write_text(json.dumps(manifest(required), indent=2, ensure_ascii=False) + '\n',
                                            encoding='utf-8', newline='\n')
     source_zip = out / 'source.zip'

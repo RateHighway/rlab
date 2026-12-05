@@ -97,7 +97,9 @@
   }
   const same = (a, b) => canonical(a) === canonical(b);
   // The personal part of a server view, revision excluded: what a reset-all was based on.
-  const viewKey = s => canonical({ v: s.values, p: [...s.personalKeys].sort() });
+  const viewKey = s => canonical({ revision: s.revision, personal: Object.fromEntries(
+    [...s.personalKeys].sort().map(key => [key, s.values[key]])
+  ) });
   const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
   function initialValues(declaration) { const out = {}; for (const f of declaration.fields) out[f.key] = clone(f.initial); return out; }
 
@@ -148,6 +150,7 @@
       try { if (byteLength(JSON.stringify(m)) > 262144) return; } catch (_) { return; }
       if (!exactKeys(m, ['protocolVersion', 'type', 'id', 'timestamp', 'sessionId', 'sequence', 'payload']) || m.protocolVersion !== '0.2' ||
           !UUID.test(m.id) || !UUID.test(m.sessionId) || typeof m.timestamp !== 'string' || !Number.isFinite(Date.parse(m.timestamp)) || !Number.isSafeInteger(m.sequence)) return;
+      if (typeof m.type !== 'string') return;
       if (m.type === 'rlab.host.init') {
         if (mode !== 'waiting' || m.sequence !== 0 || !exactKeys(m.payload, ['pageId', 'pageVersion', 'hostApiVersion']) ||
             m.payload.pageId !== options.pageId || m.payload.pageVersion !== options.pageVersion || !acceptHostApi.test(m.payload.hostApiVersion)) return;
@@ -243,7 +246,7 @@
       const my = epoch;
       readId = options.send('rlab.page.settings.read', { declarationSha256: options.declarationSha256 });
       stats.reads++;
-      if (!readId) { goVisitOnly(); return; }
+      if (!readId) { onReadFailed(); return; }
       if (readTimer) timers.clear(readTimer);
       readTimer = timers.set(() => { if (my !== epoch || !readId) return; readId = null; onReadFailed(); }, readTimeoutMs);
     }
@@ -270,7 +273,11 @@
       if (state === 'closed' || state === 'idle' || state === 'visit-only') return;
       if (type === 'rlab.host.settings.unavailable') {
         if (!exactKeys(p, ['code', 'message', 'nextStep']) || p.code !== 'settings.unavailable') return;
-        if (state === 'loading') { readId = null; if (readTimer) timers.clear(readTimer); goVisitOnly(); }
+        if (state === 'loading') {
+          readId = null;
+          if (readTimer) timers.clear(readTimer);
+          if (decl.required) onReadFailed(); else goVisitOnly();
+        }
         return;
       }
       if (type === 'rlab.host.settings.hydrate') {
@@ -305,6 +312,13 @@
         if (rebasing && readId && p.requestId === readId) { readId = null; if (readTimer) timers.clear(readTimer); onReadFailed(); return; }
         if (!inflight || p.requestId !== inflight.id) return;
         if (ackTimer) timers.clear(ackTimer);
+        if (p.code === 'settings.not-permitted' || p.code === 'settings.session-mismatch') {
+          dispose();
+          state = 'failed';
+          status('failed', COPY.loadFailed, true);
+          emit();
+          return;
+        }
         if (p.code === 'settings.stale-revision') { rebasing = true; read(); return; }
         if (p.code === 'settings.unavailable') { inflight.failed = true; settleStatus(); return; }
         // Invalid, unknown, too large, not permitted, malformed: the edit cannot be saved as sent.

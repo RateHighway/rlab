@@ -74,7 +74,8 @@ function onView(v) {
   $('use-defaults').disabled = !enabled;
   for (const box of document.querySelectorAll('[data-conflict-for]')) renderConflict(box, v.conflicts.includes(box.dataset.conflictFor));
   // The data waits for the loaded view: no settings-dependent query before it.
-  if (loaded) renderData(v.values);
+  if (enabled && loaded) renderData(v.values);
+  else if (!enabled) { table.replaceChildren(); summary.textContent = ''; }
 }
 function renderConflict(box, open) {
   if (!open) { box.hidden = true; box.replaceChildren(); return; }
@@ -148,21 +149,34 @@ function onSession(p) {
   return { contextVersion: p.contextVersion };
 }
 
-Promise.all([
-  fetch('assets/page-settings.json', { credentials: 'omit', cache: 'no-store' }).then(r => r.json()),
-  fetch('/__rlab/host-config.json', { credentials: 'omit', cache: 'no-store', redirect: 'error' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-]).then(async ([decl, config]) => {
-  declaration = decl; declarationSha256 = await S.digest(decl);
-  const validConfig = config && Array.isArray(config.allowedHostOrigins) && config.pageId === pageId && config.pageVersion === pageVersion &&
-    config.allowedHostOrigins.length > 0 && config.allowedHostOrigins.every(o => { try { const u = new URL(o); return u.protocol === 'https:' && u.origin === o && o !== location.origin; } catch (_) { return false; } });
-  if (!validConfig) { startSettings(null); return; } // standalone, preview or sample: visit-only, no persistence
-  statusNode.textContent = 'Connecting to the host…';
-  form.querySelectorAll('input,button').forEach(i => { i.disabled = true; });
-  bridge = S.createHostBridge({
-    pageId, pageVersion, allowedHostOrigins: config.allowedHostOrigins,
-    onSession: p => { const ok = onSession(p); if (ok) setTimeout(() => startSettings((type, payload) => bridge.send(type, payload)), 0); return ok; },
-    onSettings: (type, payload) => settings && settings.receive(type, payload),
-    onShutdown: () => { if (settings) settings.dispose(); settings = null; form.querySelectorAll('input,button').forEach(i => { i.disabled = true; }); statusNode.textContent = 'Host session ended. Reopen this page to continue.'; retryButton.hidden = true; }
-  });
-  setTimeout(() => { if (bridge.state() === 'waiting' || bridge.state() === 'ready') { bridge.close('timeout'); statusNode.textContent = 'Host connection timed out. Reopen this page.'; } }, 10000);
-}).catch(() => { statusNode.textContent = 'This sample could not start. Reload the page.'; });
+function connect() {
+  return Promise.all([
+    fetch('assets/page-settings.json', { credentials: 'omit', cache: 'no-store' }).then(r => r.json()),
+    fetch('/__rlab/host-config.json', { credentials: 'omit', cache: 'no-store', redirect: 'error' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+  ]).then(async ([decl, config]) => {
+    declaration = decl; declarationSha256 = await S.digest(decl);
+    const validConfig = config && Array.isArray(config.allowedHostOrigins) && config.pageId === pageId && config.pageVersion === pageVersion &&
+      config.allowedHostOrigins.length > 0 && config.allowedHostOrigins.every(o => { try { const u = new URL(o); return u.protocol === 'https:' && u.origin === o && o !== location.origin; } catch (_) { return false; } });
+    // Top-level previews are explicitly visit-only. A required page in a host frame must
+    // reopen the handshake if its trusted host configuration could not be loaded.
+    if (!validConfig) {
+      if (window.self !== window.top && decl.required) {
+        form.querySelectorAll('input,button').forEach(i => { i.disabled = true; });
+        statusNode.textContent = S.COPY.loadFailed;
+        retryButton.hidden = false;
+        retryButton.addEventListener('click', () => { retryButton.hidden = true; connect(); }, { once: true });
+      } else startSettings(null);
+      return;
+    }
+    statusNode.textContent = 'Connecting to the host…';
+    form.querySelectorAll('input,button').forEach(i => { i.disabled = true; });
+    bridge = S.createHostBridge({
+      pageId, pageVersion, allowedHostOrigins: config.allowedHostOrigins,
+      onSession: p => { const ok = onSession(p); if (ok) setTimeout(() => startSettings((type, payload) => bridge.send(type, payload)), 0); return ok; },
+      onSettings: (type, payload) => settings && settings.receive(type, payload),
+      onShutdown: () => { if (settings) settings.dispose(); settings = null; form.querySelectorAll('input,button').forEach(i => { i.disabled = true; }); statusNode.textContent = 'Host session ended. Reopen this page to continue.'; retryButton.hidden = true; }
+    });
+    setTimeout(() => { if (bridge.state() === 'waiting' || bridge.state() === 'ready') { bridge.close('timeout'); statusNode.textContent = 'Host connection timed out. Reopen this page.'; } }, 10000);
+  }).catch(() => { statusNode.textContent = 'This sample could not start. Reload the page.'; });
+}
+connect();
