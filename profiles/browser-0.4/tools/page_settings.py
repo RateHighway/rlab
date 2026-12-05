@@ -210,12 +210,13 @@ def value_ok(field, value):
 
 def check_declaration(declaration):
     """Return the declaration digest, or raise SettingsInvalid. Unknown majors refuse here only when
-    required; an optional unknown version is reported by negotiate() as unsupported-optional."""
+    required; an optional unknown version returns None and negotiate() reports 'visit-only'."""
     where = 'extensions.' + CAPABILITY
     if not isinstance(declaration, dict):
         fail('RL020', where, 'The page-settings declaration must be a JSON object.')
     if not _utf8_ok(declaration):
-        fail('RL020', where, 'The page-settings declaration contains text that is not valid Unicode.')
+        fail('RL020', where, 'The page-settings declaration contains text that is not valid Unicode '
+             '(or is nested more than 64 levels deep).')
     # Universal fields, checked for every version before anything else: a semantic
     # version string and a boolean "required". Only then may an unfamiliar major
     # be treated as optional.

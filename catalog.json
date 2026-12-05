@@ -417,7 +417,7 @@
         },
         {
           "path": "profiles/browser-0.4/tools/page_settings.py",
-          "sha256": "0d0446093d28613b7c0872a8180f319c79ec685b0750a70c62a153470e606d11"
+          "sha256": "2880928a0c6aa1acbc7b28295dd06d5efe5cb8d94a82e7bee9b887cdc6b5c144"
         }
       ],
       "files": [
@@ -551,7 +551,7 @@
         },
         {
           "path": "profiles/browser-0.4/tools/page_settings.py",
-          "sha256": "0d0446093d28613b7c0872a8180f319c79ec685b0750a70c62a153470e606d11"
+          "sha256": "2880928a0c6aa1acbc7b28295dd06d5efe5cb8d94a82e7bee9b887cdc6b5c144"
         },
         {
           "path": "profiles/browser-0.4/tools/rlab.py",
