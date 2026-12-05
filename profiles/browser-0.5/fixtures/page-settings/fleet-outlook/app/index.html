@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fleet Outlook | RevenueLab sample</title>
+  <link rel="stylesheet" href="assets/page.css">
+  <script src="assets/rlab-page-settings.js" defer></script>
+  <script src="assets/page.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">REVENUELAB / SAMPLE DATA</p>
+      <h1>Fleet Outlook</h1>
+      <p class="lead">See how many sample vehicles are on rent and available in the days ahead. Every number on this page is invented.</p>
+    </header>
+
+    <div class="status-bar">
+      <p id="settings-status" class="status" role="status" aria-live="polite">Loading your settings…</p>
+      <button type="button" id="settings-retry" hidden>Retry</button>
+    </div>
+
+    <form id="settings" class="settings" aria-labelledby="settings-heading" novalidate>
+      <h2 id="settings-heading">Your View</h2>
+
+      <fieldset class="field" data-key="daysAhead">
+        <legend>Days ahead</legend>
+        <div class="row">
+          <input id="days-ahead" type="range" min="1" max="90" step="1" data-integer="true" aria-describedby="days-ahead-value days-ahead-origin">
+          <output id="days-ahead-value" for="days-ahead"></output>
+        </div>
+        <p class="origin" id="days-ahead-origin" data-origin-for="daysAhead"></p>
+        <button type="button" class="link" data-default-for="daysAhead">Use publisher default</button>
+        <div class="conflict" data-conflict-for="daysAhead" hidden></div>
+      </fieldset>
+
+      <fieldset class="field" data-key="groupBy" id="group-by">
+        <legend>Group by</legend>
+        <label><input type="radio" name="groupBy" value="vehicleClass"> Vehicle class</label>
+        <label><input type="radio" name="groupBy" value="location"> Location</label>
+        <p class="origin" data-origin-for="groupBy"></p>
+        <button type="button" class="link" data-default-for="groupBy">Use publisher default</button>
+        <div class="conflict" data-conflict-for="groupBy" hidden></div>
+      </fieldset>
+
+      <fieldset class="field" data-key="showTotals">
+        <legend>Totals</legend>
+        <label><input id="show-totals" type="checkbox"> Show totals</label>
+        <p class="origin" data-origin-for="showTotals"></p>
+        <button type="button" class="link" data-default-for="showTotals">Use publisher default</button>
+        <div class="conflict" data-conflict-for="showTotals" hidden></div>
+      </fieldset>
+
+      <fieldset class="field" data-key="utilizationTarget">
+        <legend>Utilization target (%)</legend>
+        <input id="utilization-target" type="number" min="50" max="100" step="0.5" inputmode="decimal" aria-label="Utilization target (%)">
+        <p class="origin" data-origin-for="utilizationTarget"></p>
+        <button type="button" class="link" data-default-for="utilizationTarget">Use publisher default</button>
+        <div class="conflict" data-conflict-for="utilizationTarget" hidden></div>
+      </fieldset>
+
+      <fieldset class="field" data-key="columns" id="columns">
+        <legend>Columns</legend>
+        <label><input type="checkbox" value="onRent"> On rent</label>
+        <label><input type="checkbox" value="available"> Available</label>
+        <label><input type="checkbox" value="inShop"> In shop</label>
+        <label><input type="checkbox" value="utilization"> Utilization</label>
+        <p class="origin" data-origin-for="columns"></p>
+        <button type="button" class="link" data-default-for="columns">Use publisher default</button>
+        <div class="conflict" data-conflict-for="columns" hidden></div>
+      </fieldset>
+
+      <div class="field-actions">
+        <button type="button" id="use-defaults">Use publisher defaults for this page</button>
+        <div class="conflict" data-conflict-for="*" hidden></div>
+      </div>
+    </form>
+
+    <section aria-labelledby="outlook-heading">
+      <h2 id="outlook-heading">Outlook <span class="tag">Sample</span></h2>
+      <p id="outlook-summary"></p>
+      <div class="table-wrap"><table id="outlook"></table></div>
+      <p><a href="#detail" id="open-detail">Open the fleet detail view</a></p>
+    </section>
+
+    <dialog id="leave-dialog" aria-labelledby="leave-title">
+      <p id="leave-title">Your latest change hasn’t been saved yet.</p>
+      <div class="dialog-actions">
+        <button type="button" id="leave-wait">Wait for saving</button>
+        <button type="button" id="leave-go">Leave without saving</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
