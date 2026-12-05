@@ -12,6 +12,7 @@
 | [profiles/declarative-design-0.3/](profiles/declarative-design-0.3/) | Design-only declarative profile source, schemas and four examples |
 | [docs/getting-started.md](docs/getting-started.md) | Builder and host entry points |
 | [docs/create-a-page.md](docs/create-a-page.md) | Design, build and check a page |
+| [docs/page-settings.md](docs/page-settings.md) | Build display controls, plan publisher defaults and personal saves, and test reset and isolation |
 | [docs/host-integration.md](docs/host-integration.md) | Implement support in an independent application |
 | [docs/extensions-and-compatibility.md](docs/extensions-and-compatibility.md) | Versioned extension contracts and compatibility boundaries |
 | [docs/page-prompt.md](docs/page-prompt.md) | The recommended `rlab-prompt.md` in the source ZIP: the prompt that built a page version, its limits, a synthetic example and what a host shows |

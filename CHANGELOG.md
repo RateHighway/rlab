@@ -1,5 +1,9 @@
 # Changelog
 
+## Builder guidance for personal page settings - 2026-12-05
+
+- Added a [Fleet Outlook worksheet](docs/page-settings.md) and documented the boundary of browser 0.4. The walkthrough distinguishes visit-only controls from a future versioned persistence capability. This documentation revision introduces no new manifest fields or permissions.
+
 ## RLAB-PAGE-0.4 host status corrected - 2026-11-29
 
 - The 0.4 profile documents no longer say that no host supports 0.4.
