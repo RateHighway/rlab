@@ -21,14 +21,24 @@ POLICY = 'RLAB-CENTRAL-ADMISSION-1'
 REGISTRY = 'RateHighway/rlab-pages'
 ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}')
 VERSION = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
-spec = importlib.util.spec_from_file_location(
-    'rlab_browser_reference', ROOT / 'profiles/browser-readonly-0.2/tools/rlab.py')
-BROWSER = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(BROWSER)
-spec04 = importlib.util.spec_from_file_location(
-    'rlab_browser_reference_04', ROOT / 'profiles/browser-0.4/tools/rlab.py')
-BROWSER04 = importlib.util.module_from_spec(spec04)
-spec04.loader.exec_module(BROWSER04)
+
+
+def load_browser_profile(folder):
+    path = ROOT / 'profiles' / folder / 'tools/rlab.py'
+    spec = importlib.util.spec_from_file_location('rlab_' + folder.replace('.', '_').replace('-', '_'), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BROWSER = load_browser_profile('browser-readonly-0.2')
+BROWSER04 = load_browser_profile('browser-0.4')
+BROWSER05 = load_browser_profile('browser-0.5')
+BROWSER_PROFILES = {
+    'RLAB-PAGE-READONLY-0.2': BROWSER,
+    'RLAB-PAGE-0.4': BROWSER04,
+    'RLAB-PAGE-0.5': BROWSER05,
+}
 
 
 class RegistryError(ValueError):
@@ -122,7 +132,7 @@ def archive_manifest(data):
         return BROWSER.parse_json(archive.read(entry))
 
 
-def validate(package, registry, host_id, deployment_id, context, purpose='display', offline=False, _audit=False):
+def validate(package, registry, host_id, deployment_id, context, purpose='display', offline=False, _audit=False, *, host_capabilities=None):
     result = {'centralPolicy': POLICY, 'status': 'admission-denied',
               'purpose': purpose, 'admissionEligible': False, 'designReviewEligible': False,
               'registryRepository': REGISTRY, 'remoteVerified': False,
@@ -151,24 +161,20 @@ def validate(package, registry, host_id, deployment_id, context, purpose='displa
         page_id, version = manifest['id'], manifest['version']
         require(ID.fullmatch(page_id) and VERSION.fullmatch(version), 'REG004', 'Invalid package identity')
         profile = manifest['profile']
-        if profile == 'RLAB-PAGE-READONLY-0.2':
+        if profile in BROWSER_PROFILES:
             require(manifest['delivery']['mode'] == 'bundle', 'REG010',
                     'Central admission requires bundled page code; remote delivery is not digest-bound')
+            target = None
+            if profile == 'RLAB-PAGE-0.5' and purpose == 'display' and not _audit:
+                require(isinstance(host_capabilities, dict) and host_capabilities.get('hostId') == host_id,
+                        'REG010', 'Provide the actual target host’s 0.5 capabilities for display')
+                target = host_capabilities
             with tempfile.TemporaryDirectory(prefix='rlab-registration-package-') as tmp:
                 frozen = Path(tmp) / 'page.rlab'
                 frozen.write_bytes(data)
-                require(BROWSER.validate(frozen)['status'] == 'offline-passed',
-                        'REG010', 'Browser package failed its offline checks')
-        elif profile == 'RLAB-PAGE-0.4':
-            # The 0.4 browser profile is admitted exactly like 0.2: bundled page code that
-            # passes its own pinned profile checks. Saving data never widens admission.
-            require(manifest['delivery']['mode'] == 'bundle', 'REG010',
-                    'Central admission requires bundled page code; remote delivery is not digest-bound')
-            with tempfile.TemporaryDirectory(prefix='rlab-registration-package-') as tmp:
-                frozen = Path(tmp) / 'page.rlab'
-                frozen.write_bytes(data)
-                require(BROWSER04.validate(frozen)['status'] == 'offline-passed',
-                        'REG010', 'Browser package failed its offline checks')
+                report = BROWSER_PROFILES[profile].validate(frozen, host=target)
+                require(report['status'] == 'offline-passed', 'REG010',
+                        'Browser package failed its profile or host compatibility checks')
         elif profile == 'RLAB-DECLARATIVE-DESIGN-0.3':
             BROWSER.schema_check(manifest, BROWSER.load_json(
                 ROOT / 'profiles/declarative-design-0.3/schemas/manifest.schema.json'))
@@ -293,6 +299,8 @@ def main():
     parser.add_argument('package', type=Path, nargs='?')
     parser.add_argument('--registry', required=True, type=Path)
     parser.add_argument('--host-id')
+    parser.add_argument('--host-capabilities', type=Path,
+                        help='Trusted capability document for the target 0.5 host and release, required for display')
     parser.add_argument('--deployment-id')
     parser.add_argument('--host-release')
     parser.add_argument('--environment', choices=('development', 'staging', 'production'))
@@ -304,7 +312,7 @@ def main():
     args = parser.parse_args()
     if args.audit_registry:
         if any((args.package, args.host_id, args.deployment_id, args.host_release,
-                args.environment, args.route, args.slot)):
+                args.environment, args.route, args.slot, args.host_capabilities)):
             parser.error('--audit-registry cannot be combined with a package or deployment request')
         result = audit_registry(args.registry)
     else:
@@ -313,8 +321,12 @@ def main():
             parser.error('A package and all actual host, deployment, release, environment and placement arguments are required')
         context = {'hostRelease': args.host_release, 'environment': args.environment,
                    'route': args.route, 'slot': args.slot}
+        try:
+            target = BROWSER.load_json(args.host_capabilities) if args.host_capabilities else None
+        except (OSError, ValueError, BROWSER.Invalid) as error:
+            parser.error('Cannot read the trusted host capability document: ' + type(error).__name__)
         result = validate(args.package, args.registry, args.host_id, args.deployment_id,
-                          context, args.purpose, args.offline)
+                          context, args.purpose, args.offline, host_capabilities=target)
     print(json.dumps(result, indent=2))
     if result['errors']:
         return 1

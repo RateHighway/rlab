@@ -60,8 +60,12 @@ presence of these files.
 | [`RLAB-DECLARATIVE-DESIGN-0.3`](profiles/declarative-design-0.3/README.md) | Closed document schemas, four synthetic designs, design checker and host catalogue fixture | Design-only. No rendering, actions, workflow execution or scheduling. |
 | [`RLAB-PAGE-0.4`](profiles/browser-0.4/README.md) | Closed manifest/host schemas, synthetic Car Group Manager page with captured preview images, packer and offline checker | Draft Standard 0.4, in development. Adds required preview images and `utilization.manage` (Utilization 4 group changes only). The only profile RevenueLab.build accepts (since 2026-12-01); no other host is known to support it. |
 
+| [`RLAB-PAGE-0.5`](profiles/browser-0.5/README.md) | Closed manifest/host schemas with the essential `pageSettings` field, page-settings declaration and host-field schemas, synthetic examples, a Fleet Outlook page generator, packer and offline checker | Draft Standard 0.5, in development. 0.4 plus saved personal page settings (capability `com.ratehighway.rlab.page-settings` 1.0). No host supports it yet; RevenueLab.build accepts only 0.4. Every 0.4 checker and host refuses a 0.5 page. |
+
 0.4 is the next browser-page version: the 0.2 page plus required preview
 images and one write permission. 0.2 stays supported for pages that only read.
+0.5 adds saved page settings as a new profile, so a host that cannot honor a
+required declaration never shows the page.
 The declarative design is the direction for a future host-rendered page path.
 The browser profile is a separate, more isolated integration path. The highest
 draft number is not automatically the right implementation target.

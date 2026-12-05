@@ -129,6 +129,23 @@ class RegistrationTests(unittest.TestCase):
         self.assertLessEqual(gate.utc(result['admissionExpiresAt']),
                              gate.utc(result['checkedAt']) + timedelta(minutes=15))
 
+    def test_profile_05_display_requires_trusted_compatible_host_and_retained_source(self):
+        profile = ROOT / 'profiles/browser-0.5'
+        fixtures = profile / 'fixtures/page-settings'
+        output = Path(self.temp.name) / 'fleet-outlook'
+        subprocess.run([sys.executable, '-B', str(fixtures / 'make_fleet_outlook_page.py'), str(output)],
+                       capture_output=True, check=True)
+        self.install((output / 'fleet-outlook-1.0.0.rlab').read_bytes())
+        host = gate.BROWSER05.load_json(profile / 'examples/host-capabilities.json')
+        self.assert_denied(self.check(), 'REG010')
+        self.assert_denied(self.check(host_capabilities=host), 'REG010')
+        host['pageSettings'] = gate.BROWSER05.load_json(fixtures / 'host-advertisement.synthetic-enabled.json')
+        self.assert_denied(self.check(host_capabilities=dict(host, hostId='com.example.other')), 'REG010')
+        self.assertTrue(self.check(host_capabilities=host)['admissionEligible'])
+        self.git('rm', self.registration['sourcePath'])
+        self.commit()
+        self.assert_denied(self.check(host_capabilities=host))
+
     def test_admission_deadline_cannot_exceed_deployment_lease(self):
         self.change_deployment(leaseExpiresAt=stamp(datetime.now(timezone.utc) + timedelta(minutes=5)))
         result = self.check()

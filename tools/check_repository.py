@@ -46,6 +46,15 @@ def check_sources():
     return {'files': len(files), 'jsonDocuments': json_count, 'localLinks': link_count}
 
 
+def refused_report(script, *args):
+    """A checker report expected to refuse: exit 1 with JSON on stdout. Anything else raises."""
+    result = subprocess.run([sys.executable, '-B', str(script), *map(str, args)],
+                            cwd=ROOT, text=True, capture_output=True)
+    if result.returncode not in (0, 1):
+        raise ValueError('Checker did not produce a report: exit ' + str(result.returncode))
+    return json.loads(result.stdout)
+
+
 def check_examples():
     browser = ROOT / 'profiles/browser-readonly-0.2'
     with tempfile.TemporaryDirectory(prefix='rlab-check-') as tmp:
@@ -67,6 +76,28 @@ def check_examples():
             raise ValueError('Browser 0.4 example did not pass offline checks')
         if report['admissionEligible'] is not False:
             raise ValueError('An offline package check cannot grant central admission')
+    browser05 = ROOT / 'profiles/browser-0.5'
+    with tempfile.TemporaryDirectory(prefix='rlab-check-') as tmp:
+        package = Path(tmp) / 'group-manager.rlab'
+        run_json(browser05 / 'tools/rlab.py', 'pack', browser05 / 'examples/group-manager', package)
+        report = run_json(browser05 / 'tools/rlab.py', 'validate', package,
+                          '--host', browser05 / 'examples/host-capabilities.json')
+        if report['status'] != 'offline-passed' or 'pageSettings' in report:
+            raise ValueError('Browser 0.5 example did not pass offline checks on the ordinary path')
+        if report['admissionEligible'] is not False:
+            raise ValueError('An offline package check cannot grant central admission')
+        # The generated Fleet Outlook page requires saved settings: the published 0.4
+        # checker refuses it, and the 0.5 checker refuses it on the example host, whose
+        # pageSettings status is "unavailable".
+        built = run_json(browser05 / 'fixtures/page-settings/make_fleet_outlook_page.py', Path(tmp) / 'fleet')
+        old = refused_report(browser04 / 'tools/rlab.py', 'validate', built['package'],
+                             '--host', browser04 / 'examples/host-capabilities.json')
+        if old['status'] == 'offline-passed':
+            raise ValueError('The published 0.4 checker accepted a 0.5 page')
+        new = refused_report(browser05 / 'tools/rlab.py', 'validate', built['package'],
+                             '--host', browser05 / 'examples/host-capabilities.json')
+        if new['status'] == 'offline-passed' or new['errors'][0]['code'] != 'RL025':
+            raise ValueError('A required page-settings declaration was not refused on an unavailable host')
     design = ROOT / 'profiles/declarative-design-0.3'
     for level in range(1, 5):
         report = run_json(design / 'tools/check_design.py', design / f'examples/level-{level}')
@@ -80,7 +111,7 @@ def main():
     summary = check_sources()
     check_examples()
     for suite in ('profiles/browser-readonly-0.2/tests', 'profiles/browser-0.4/tests',
-                  'profiles/declarative-design-0.3/tests', 'tests'):
+                  'profiles/browser-0.5/tests', 'profiles/declarative-design-0.3/tests', 'tests'):
         subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover',
                         '-s', suite, '-v'], cwd=ROOT, check=True)
     print(json.dumps(dict(summary, status='repository-checked', runtimeExecuted=False)))

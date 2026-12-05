@@ -9,6 +9,7 @@
 | [tools/validate_registered_page.py](tools/validate_registered_page.py) | Authoritative central admission and offline repository audit |
 | [profiles/browser-readonly-0.2/](profiles/browser-readonly-0.2/) | Read-only browser profile source, schemas, sample and tools |
 | [profiles/browser-0.4/](profiles/browser-0.4/) | Browser page profile 0.4 (in development): required preview images and Utilization 4 group changes |
+| [profiles/browser-0.5/](profiles/browser-0.5/) | Browser page profile 0.5 (in development, no host yet): 0.4 plus saved personal page settings (`pageSettings`), its contract, schemas, fixtures and page generator |
 | [profiles/declarative-design-0.3/](profiles/declarative-design-0.3/) | Design-only declarative profile source, schemas and four examples |
 | [docs/getting-started.md](docs/getting-started.md) | Builder and host entry points |
 | [docs/create-a-page.md](docs/create-a-page.md) | Design, build and check a page |

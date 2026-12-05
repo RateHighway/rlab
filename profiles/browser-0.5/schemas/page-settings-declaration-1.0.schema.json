@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
+  "title": "RevenueLab page settings declaration 1.0",
+  "description": "The value of extensions[\"com.ratehighway.rlab.page-settings\"] in an RLAB-PAGE-0.5 manifest. It lists the display choices a host may remember for each signed-in viewer of this page: up to 32 fields, each with a stable key, a label, its allowed values and a starting value. It grants no permission, carries no code and names no organization, site or person. The host decides who the viewer is and where choices are stored. Checked by tools/page_settings.py; limits the schema cannot express (number range, unique keys and labels, valid starting value, 8,192-byte value map) are checked there with codes RL020 to RL026. Contract: extensions/page-settings-1.0/CONTRACT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "required", "fields"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "The page-settings contract version the page was built for. This release defines 1.0.0. A host serves the page with saved settings only when it advertises the same major version at or above this one."
+    },
+    "required": {
+      "type": "boolean",
+      "description": "true: the page cannot work without saved settings, so a host without the capability shows the page as unavailable (RL025) instead of launching it. false (recommended): the page still launches and its controls last for the visit only."
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "One entry per remembered display choice, in the order the page shows them. At most 32 (RL021).",
+      "items": {"$ref": "#/$defs/field"}
+    },
+    "retiredKeys": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/key"},
+      "description": "Keys used by an earlier version of this page and now removed. A retired key can never be used again for a different meaning (RL022). Hosts discard stored choices for retired keys."
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]{0,39}$",
+      "description": "Stable camelCase identifier, 1 to 40 characters, for example daysAhead. Never rename a key; retire it and add a new one."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[^\\u0000-\\u001f<>]+$",
+      "description": "Plain text the viewer reads, 1 to 60 characters. No markup."
+    },
+    "safeInteger": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9-]{0,39}$",
+          "description": "Stable machine value, 1 to 40 characters, unique in the field."
+        },
+        "label": {"$ref": "#/$defs/label"}
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/option"},
+      "description": "The allowed values, 1 to 32, each with a unique value and a unique label."
+    },
+    "field": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "initial"],
+          "description": "On or off. false is a real choice and is stored as false.",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "boolean"},
+            "initial": {"type": "boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "minimum", "maximum", "initial"],
+          "description": "A whole number between minimum and maximum, inclusive. Zero is a real choice.",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "integer"},
+            "minimum": {"$ref": "#/$defs/safeInteger"},
+            "maximum": {"$ref": "#/$defs/safeInteger"},
+            "initial": {"$ref": "#/$defs/safeInteger"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "minimum", "maximum", "initial"],
+          "description": "A finite number between minimum and maximum, inclusive. Every number is 0 or has a magnitude from 0.0001 through 1e15, so that every language writes it the same way. Checked by tools/page_settings.py.",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "number"},
+            "minimum": {"description": "Finite number."},
+            "maximum": {"description": "Finite number, not below minimum."},
+            "initial": {"description": "Finite number inside the bounds."}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "options", "initial"],
+          "description": "Exactly one of the options.",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "enum"},
+            "options": {"$ref": "#/$defs/options"},
+            "initial": {"type": "string"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "options", "maxItems", "initial"],
+          "description": "An ordered list of unique options, with minItems to maxItems entries. The order is the viewer's chosen order. An empty list is allowed when minItems is 0 (the default).",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "enumList"},
+            "options": {"$ref": "#/$defs/options"},
+            "minItems": {"type": "integer", "minimum": 0, "maximum": 32},
+            "maxItems": {"type": "integer", "minimum": 1, "maximum": 32},
+            "initial": {"type": "array", "maxItems": 32, "items": {"type": "string"}}
+          }
+        }
+      ]
+    }
+  }
+}
