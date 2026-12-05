@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
   "title": "RevenueLab page settings declaration 1.0",
-  "description": "The value of extensions[\"com.ratehighway.rlab.page-settings\"] in an RLAB-PAGE-0.5 manifest. It lists the display choices a host may remember for each signed-in viewer of this page: up to 32 fields, each with a stable key, a label, its allowed values and a starting value. It grants no permission, carries no code and names no organization, site or person. The host decides who the viewer is and where choices are stored. Checked by tools/page_settings.py; limits the schema cannot express (number range, unique keys and labels, valid starting value, 8,192-byte value map) are checked there with codes RL020 to RL026. Contract: extensions/page-settings-1.0/CONTRACT.md.",
+  "description": "The value of the top-level pageSettings field in an RLAB-PAGE-0.5 manifest. It lists the display choices a host may remember for each signed-in viewer of this page: up to 32 fields, each with a stable key, a label, its allowed values and a starting value. It grants no permission, carries no code and names no organization, site or person. The host decides who the viewer is and where choices are stored. Checked by tools/page_settings.py; limits the schema cannot express (number range, unique keys and labels, valid starting value, 8,192-byte value map) are checked there with codes RL020 to RL026. Contract: extensions/page-settings-1.0/CONTRACT.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "required", "fields"],
