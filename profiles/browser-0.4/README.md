@@ -19,6 +19,7 @@ that only read; use 0.4 for pages that save group changes.
 1. [Standard: what changed from 0.2 and the write rules](docs/RLAB-PAGE-STANDARD.md)
 2. [Create and check a 0.4 page](docs/DEVELOPER-GUIDE.md)
 3. [Host 0.4 pages beside 0.2 pages](docs/HOST-INTEGRATION-GUIDE.md)
+4. [Page settings capability 1.0 (Draft, not advertised by any host)](extensions/page-settings-1.0/CONTRACT.md)
 
 The profile includes closed manifest and host schemas, the synthetic Car Group
 Manager example with real captured preview images, an offline packer and

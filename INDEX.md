@@ -12,6 +12,7 @@
 | [profiles/declarative-design-0.3/](profiles/declarative-design-0.3/) | Design-only declarative profile source, schemas and four examples |
 | [docs/getting-started.md](docs/getting-started.md) | Builder and host entry points |
 | [docs/create-a-page.md](docs/create-a-page.md) | Design, build and check a page |
+| [profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md](profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md) | Page settings capability 1.0 (Draft): declaration, negotiation, digest, messages and codes RL020 to RL026 |
 | [docs/page-settings.md](docs/page-settings.md) | Build display controls, plan publisher defaults and personal saves, and test reset and isolation |
 | [docs/host-integration.md](docs/host-integration.md) | Implement support in an independent application |
 | [docs/extensions-and-compatibility.md](docs/extensions-and-compatibility.md) | Versioned extension contracts and compatibility boundaries |

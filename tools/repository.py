@@ -18,7 +18,7 @@ PROFILES = (
      ('check_design.py', 'schema_subset.py')),
     ('browser-0.4', 'RLAB-PAGE-0.4', '0.4',
      'browser-page-source; in development; hosted on RevenueLab.build', ('group-manager',),
-     ('rlab.py',)),
+     ('rlab.py', 'page_settings.py')),
 )
 OMIT = {'.git', '.venv', '__pycache__', 'build', 'tutorial-output'}
 PUBLIC_ROOT_FILES = {

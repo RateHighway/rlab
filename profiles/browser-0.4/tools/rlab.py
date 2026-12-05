@@ -257,6 +257,47 @@ def check_manage(m):
              'A change is always made through a named utilization service.')
 
 
+_page_settings = None
+
+
+def page_settings():
+    """The page-settings 1.0 checker beside this file (tools/page_settings.py)."""
+    global _page_settings
+    if _page_settings is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('rlab_page_settings', ROOT / 'tools' / 'page_settings.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _page_settings = module
+    return _page_settings
+
+
+def check_page_settings(m, host, settings_host, warnings):
+    """Undeclared pages return None and follow the ordinary launch path unchanged."""
+    ps = page_settings()
+    declaration = ps.declaration_of(m)
+    if declaration is None:
+        return None
+    try:
+        declaration_digest = ps.check_declaration(declaration)
+        if host is None:
+            outcome = 'not-checked'
+            warnings.append('No target host supplied; page-settings availability not checked.')
+        else:
+            outcome = ps.negotiate(declaration, settings_host)
+    except ps.SettingsInvalid as e:
+        fail(e.code, e.path, e.message, e.next_step)
+    if declaration_digest is None:
+        warnings.append('The page declares an unknown optional page-settings version. Hosts run it with '
+                        'visit-only settings.')
+        outcome = 'visit-only' if host is not None else outcome
+    elif outcome == 'visit-only':
+        warnings.append('This host does not offer saved page settings. The page runs and its controls last for '
+                        'the visit only.')
+    return dict(capability=ps.CAPABILITY, version=declaration.get('version'), outcome=outcome,
+                declarationSha256=declaration_digest, validator='rlab-page-settings-' + ps.CONTRACT_VERSION)
+
+
 def check_semantics(m, names, host, measured, warnings):
     if version(m['hostApi']['minimum']) >= version(m['hostApi']['maximumExclusive']):
         fail('RL007', 'hostApi', 'Empty version interval')
@@ -326,7 +367,7 @@ def check_semantics(m, names, host, measured, warnings):
             fail('RL007', 'host.limits', 'Package exceeds target host limit')
 
 
-def validate(path, host=None):
+def validate(path, host=None, settings_host=None):
     result = dict(status='invalid', standardVersion='0.4', profile='RLAB-PAGE-0.4', sha256=None,
                   errors=[], warnings=[], notPerformed=NOT_PERFORMED, validator='rlab-reference-0.4.0',
                   centralRegistration='not-checked', admissionEligible=False)
@@ -415,6 +456,9 @@ def validate(path, host=None):
                             pathCharacters=max([len(n) for n, _ in paths] or [0]))
             check_preview(m, files, result['warnings'])
             check_semantics(m, set(files), host, measured, result['warnings'])
+            settings = check_page_settings(m, host, settings_host, result['warnings'])
+            if settings is not None:
+                result['pageSettings'] = settings
             result['status'] = 'offline-passed'
             result['pageId'], result['pageVersion'], result['measured'] = m['id'], m['version'], measured
     except Invalid as e:
@@ -455,10 +499,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='command', required=True)
     v = sub.add_parser('validate'); v.add_argument('package'); v.add_argument('--host')
+    v.add_argument('--settings-host', help='page-settings host advertisement (page-settings-host-1.0); absent means unavailable')
     b = sub.add_parser('pack'); b.add_argument('source'); b.add_argument('destination')
     args = p.parse_args()
     try:
-        r = pack(args.source, args.destination) if args.command == 'pack' else validate(args.package, load_json(args.host) if args.host else None)
+        r = pack(args.source, args.destination) if args.command == 'pack' else validate(
+            args.package, load_json(args.host) if args.host else None,
+            load_json(args.settings_host) if args.settings_host else None)
         print(json.dumps(r, indent=2))
         return 0 if r['status'] == 'offline-passed' else 1
     except Exception as e:

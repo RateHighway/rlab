@@ -1,0 +1,11 @@
+{
+  "about": "Expected outcome of each synthetic declaration fixture when an RLAB-PAGE-0.4 page carries it under extensions[\"com.ratehighway.rlab.page-settings\"]. The package checker (tools/rlab.py), upload preflight and central review must all give these results. withoutAdvertisement: host document supplied, no page-settings advertisement (today's state on every host). withSyntheticEnabled: the synthetic enabled advertisement, used only in tests.",
+  "fixtures": {
+    "fleet-outlook.declaration.json": {"withoutAdvertisement": "visit-only", "withSyntheticEnabled": "enabled"},
+    "over-limit.declaration.json": {"withoutAdvertisement": "RL021", "withSyntheticEnabled": "RL021"},
+    "malformed.declaration.json": {"withoutAdvertisement": "RL020", "withSyntheticEnabled": "RL020"},
+    "duplicate.declaration.json": {"withoutAdvertisement": "RL022", "withSyntheticEnabled": "RL022"},
+    "unsupported.declaration.json": {"withoutAdvertisement": "RL024", "withSyntheticEnabled": "RL024"},
+    "invalid-initial.declaration.json": {"withoutAdvertisement": "RL023", "withSyntheticEnabled": "RL023"}
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RateHighway/rlab/profiles/browser-0.4/schemas/page-settings-host-1.0.schema.json",
+  "title": "RevenueLab page settings host advertisement 1.0",
+  "description": "A separate document a host publishes beside its RLAB-PAGE-0.4 capability document to say whether it remembers personal page settings. No document, or \"enabled\": false, means the capability is unavailable: required declarations are refused (RL025) and optional ones run visit-only. The 0.4 host capability schema is unchanged. A host sets enabled to true only after its checker, host runtime and registry all support this pinned contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capability", "version", "enabled", "limits"],
+  "properties": {
+    "capability": {"const": "com.ratehighway.rlab.page-settings"},
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Highest 1.x contract version the host serves."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "false until the host's storage, isolation checks and release approval are complete."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "valueBytes"],
+      "properties": {
+        "fields": {"const": 32},
+        "valueBytes": {"const": 8192}
+      }
+    }
+  }
+}

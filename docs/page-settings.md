@@ -18,7 +18,7 @@ Store only the choices needed to draw the view. Leave reservation records, price
 
 ## Load the view and save a change
 
-Once the host supports settings, use the declaration and control bindings from its published contract.
+The declaration and messages are defined in the [page settings 1.0 contract](../profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md) (Draft Standard, `com.ratehighway.rlab.page-settings`). The package checker validates the declaration today. No host advertises the capability yet, so declare it with `"required": false`: the page then runs with visit-only controls until the host turns the capability on. Use the host's own settings once it advertises version 1.0.0 or later.
 
 1. **Open the page.** Ask the host for the effective settings of the signed-in viewer on this page. Wait before drawing the controls or running a query that depends on them. Apply the result without triggering a save. Opening or previewing a page creates no personal choices.
 2. **Edit one field.** If Alex chooses 30 days and turns totals off, save just those two choices. Leave Group by inherited. An explicit choice still counts when it equals the current default. Preserve values such as off and zero wherever the field allows them.

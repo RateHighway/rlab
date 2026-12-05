@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "required": false,
+  "fields": [
+    {"key": "note", "label": "Note", "type": "text", "initial": "free text is not allowed"}
+  ],
+  "organizationId": "org-a"
+}

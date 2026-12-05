@@ -1,5 +1,30 @@
 # Changelog
 
+## Page settings capability 1.0 (Draft) - 2026-12-05
+
+- Added the [page settings 1.0 contract](profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md)
+  for `RLAB-PAGE-0.4`: capability `com.ratehighway.rlab.page-settings`,
+  declared under that `extensions` key. Closed declaration and host
+  advertisement schemas, up to 32 boolean, integer, number, option and
+  ordered option-list fields, an exact 8,192-byte cap on each stored record
+  (personal choices, site defaults, starting values), a 65,536-byte ceiling
+  for the merged effective view in `hydrate`/`ack`, a canonical
+  SHA-256 digest, negotiation outcomes and host/page messages on the existing
+  bridge envelope.
+- `tools/rlab.py validate` checks a declaration with the new
+  `tools/page_settings.py` (codes RL020 to RL026) and reports its digest and
+  launch outcome. It accepts `--settings-host` for an advertisement; without
+  one the capability is unavailable. Pages without a declaration give the
+  same result as before. The 0.4 manifest and host schemas are unchanged.
+- Sequence checks apply in both directions: a page refuses a host reply that
+  repeats or goes back in the host's sequence (`settings.session-mismatch`).
+  Malformed `personalKeys`, refusal fields and text that is not valid Unicode
+  are refused with `settings.malformed` (messages) or RL020 (declarations),
+  never an unhandled error. `version` and `required` are checked for every
+  declaration before an unfamiliar major is treated as optional.
+- Synthetic fixtures and tests in `profiles/browser-0.4/fixtures/page-settings/`
+  and `tests/test_page_settings.py`. No host advertises the capability.
+
 ## Builder guidance for personal page settings - 2026-12-05
 
 - Added a [Fleet Outlook worksheet](docs/page-settings.md) and documented the boundary of browser 0.4. The walkthrough distinguishes visit-only controls from a future versioned persistence capability. This documentation revision introduces no new manifest fields or permissions.

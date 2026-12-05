@@ -35,7 +35,7 @@ required top-level `preview` field; in 0.2 declare them under the
 
 ## When a builder asks for persistence
 
-Read the [personal page settings worksheet](page-settings.md). Browser 0.4 has no personal settings write. Prepare visit-only controls with sample data until the target host advertises the versioned settings capability. The worksheet also works as an attachment for a document-only assistant.
+Read the [personal page settings worksheet](page-settings.md). The versioned capability is the [page settings 1.0 contract](../profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md) (`com.ratehighway.rlab.page-settings`, Draft). No host advertises it yet: declare it with `"required": false`, check the package (codes RL020 to RL026) and keep visit-only controls with sample data until the target host advertises it. A declaration grants no permission and must never hold business data or free text. The worksheet also works as an attachment for a document-only assistant.
 
 ## Help a builder upload to RevenueLab.build
 

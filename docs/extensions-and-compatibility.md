@@ -50,6 +50,13 @@ contract change rather than extension metadata. The manifest is otherwise closed
 and unknown scopes are rejected. Versioned service declarations are a
 separate mechanism.
 
+One `extensions` key in 0.4 has a defined, versioned meaning:
+`com.ratehighway.rlab.page-settings`, the
+[page settings 1.0 contract](../profiles/browser-0.4/extensions/page-settings-1.0/CONTRACT.md).
+It is a closed, negotiated capability declaration. It grants no permission
+and carries no code. A host that does not advertise the capability runs an
+optional declaration with visit-only controls and refuses a required one.
+
 Draft 0.3 uses a closed `design-only` manifest and component grammar. It can
 refer to versioned named query/action contracts in the synthetic catalogue.
 It has no generic manifest extension field, arbitrary custom components or
