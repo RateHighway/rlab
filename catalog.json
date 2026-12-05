@@ -692,6 +692,10 @@
           "sha256": "854d54ecf1bd5512ca18042b4f5dba97f00ed4e8077302352f17f74cfb022dc2"
         },
         {
+          "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
+          "sha256": "76317e28208db696a26ac61e4d2d1bab1ba27d06ad828137fa6ef19b07da1c71"
+        },
+        {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",
           "sha256": "97c0aeafc79144c75b11fe6a037b91e980404cb52d10be40770a97470eb8d727"
         },
