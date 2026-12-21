@@ -1,0 +1,49 @@
+{
+  "about": "Expected outcome of each dynamic-list declaration fixture in an RLAB-PAGE-0.5 page, for the package checker, upload preflight and central review alike. Hosts: none (no pageSettings), unavailable (host-advertisement.disabled.json), supported-1.0 (../host-advertisement.synthetic-enabled.json), supported-1.1-no-catalog, supported-dynamic (synthetic; no live host advertises it).",
+  "fixtures": {
+    "utilization-grid.declaration.json": {
+      "none": "visit-only",
+      "unavailable": "visit-only",
+      "supported-1.0": "visit-only",
+      "supported-1.1-no-catalog": "visit-only",
+      "supported-dynamic": "enabled"
+    },
+    "utilization-grid-required.declaration.json": {
+      "none": "RL025",
+      "unavailable": "RL025",
+      "supported-1.0": "RL025",
+      "supported-1.1-no-catalog": "RL028",
+      "supported-dynamic": "enabled"
+    },
+    "resolver.declaration.json": {
+      "any": "RL020"
+    },
+    "query.declaration.json": {
+      "any": "RL020"
+    },
+    "tenant.declaration.json": {
+      "any": "RL020"
+    },
+    "unknown-catalog.declaration.json": {
+      "any": "RL027"
+    },
+    "version-1.0.declaration.json": {
+      "any": "RL027"
+    },
+    "over-max-items.declaration.json": {
+      "any": "RL020"
+    },
+    "initial-selected.declaration.json": {
+      "any": "RL023"
+    },
+    "five-lists.declaration.json": {
+      "any": "RL021"
+    },
+    "unknown-major-required.declaration.json": {
+      "any": "RL024"
+    }
+  },
+  "hostAdvertisements": {
+    "host-advertisement.unapproved-catalog.json": "RL007"
+  }
+}

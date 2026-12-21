@@ -10,7 +10,7 @@ not run 0.5 pages.
 | Item | Value |
 | --- | --- |
 | Capability ID | `com.ratehighway.rlab.page-settings` (the only identifier) |
-| Contract version | `1.0.0` |
+| Contract version | `1.0.0`; `1.1.0` adds dynamic lists (section 8), unadvertised |
 | Profile | `RLAB-PAGE-0.5`. The published `RLAB-PAGE-0.4` profile is unchanged and has no saved settings |
 | Where a page declares it | The top-level `pageSettings` field in `rlab-page.json` |
 | Where a host offers it | The top-level `pageSettings` field in its 0.5 host capability document |
@@ -18,8 +18,9 @@ not run 0.5 pages.
 | Host field schema | [`page-settings-host-1.0.schema.json`](../../schemas/page-settings-host-1.0.schema.json) |
 | Synthetic page generator | [`make_fleet_outlook_page.py`](../../fixtures/page-settings/make_fleet_outlook_page.py) |
 | Reference checks | [`tools/page_settings.py`](../../tools/page_settings.py), run by `tools/rlab.py validate` |
-| Fixtures | [`fixtures/page-settings/`](../../fixtures/page-settings/) |
-| Tests | [`tests/test_page_settings.py`](../../tests/test_page_settings.py) |
+| Fixtures | [`fixtures/page-settings/`](../../fixtures/page-settings/) and [`fixtures/page-settings/dynamic-list/`](../../fixtures/page-settings/dynamic-list/) |
+| Approved catalogs | [`catalogs/dynamic-list-catalogs-1.0.json`](../../catalogs/dynamic-list-catalogs-1.0.json) |
+| Tests | [`tests/test_page_settings.py`](../../tests/test_page_settings.py), [`tests/test_dynamic_list.py`](../../tests/test_dynamic_list.py), [`tests/dynamic-list.test.cjs`](../../tests/dynamic-list.test.cjs) |
 
 ## 1. What it is and when to use it
 
@@ -211,11 +212,15 @@ Package checker, upload preflight and central review:
 | RL024 | A required declaration of an unknown major version | Declare 1.x, or make it optional |
 | RL025 | A required declaration on a host without the capability | Choose a host that advertises it, or make it optional |
 | RL026 | The starting values exceed 8,192 bytes | Store fewer or shorter choices |
+| RL027 | A dynamic list names a catalog that is not approved, or is declared under a contract version below 1.1.0 | Name an approved catalog and declare 1.1.0 or later |
+| RL028 | A required page uses a dynamic list catalog the host does not advertise | Choose a host that advertises the catalog, or make it optional |
 
 Host runtime (`rlab.host.settings.refused` and `.unavailable`):
 `settings.unavailable`, `settings.stale-revision`, `settings.invalid-value`,
 `settings.unknown-key`, `settings.too-large`, `settings.not-permitted`,
-`settings.session-mismatch`, `settings.malformed`. Each carries a
+`settings.session-mismatch`, `settings.malformed`, and for dynamic lists
+`settings.choice-unavailable`, `settings.cursor-invalid` and
+`settings.catalog-unavailable`. Each carries a
 plain-language message and next step; the reference text is in
 `tools/page_settings.py` (`RUNTIME`).
 
@@ -227,3 +232,142 @@ site or organization boundary reveals nothing and a write changes nothing.
 Passing these offline checks is not runtime conformance, central admission
 or permission to store anything. A host claims the capability only with its
 own evidence for both boundaries.
+
+## 8. Dynamic lists (contract 1.1.0, unadvertised)
+
+**Status: Draft Standard, not offered by any host.** No host document
+names a catalog under `dynamicLists`, and the one approved catalog is marked
+`unadvertised`. A page that requires a dynamic list is refused everywhere
+today (RL025 or RL028); an optional one runs visit-only.
+
+### 8.1 What it is and when to use it
+
+A `dynamicList` setting remembers a viewer's ordered choice from a list the
+page does not know in advance, such as the car classes a viewer's grant
+allows. The page names an **approved server-owned catalog** by identifier.
+The host resolves that catalog through its own authorized service broker,
+filters every answer to the viewer's current access, and stores only the
+viewer's chosen item ids.
+
+Use it for display choices only: which items to show and in what order. Do
+not use it to store business results, to grant access, or to choose which
+organization, site, location or person a page reads. A choice never widens
+what a viewer may see.
+
+### 8.2 Declaration
+
+Allowed only when the declaration's `version` is `1.1.0` or later (RL027).
+
+```json
+{"key": "carClasses", "label": "Car classes", "type": "dynamicList",
+ "catalog": "com.ratehighway.utilization4.car-classes", "maxItems": 100,
+ "initial": {"mode": "all"}}
+```
+
+| Rule | Limit |
+| --- | --- |
+| `catalog` | An identifier listed in [`catalogs/dynamic-list-catalogs-1.0.json`](../../catalogs/dynamic-list-catalogs-1.0.json). Anything else is refused (RL027). There is no field for a URL, query, tenant, member, location or resolver; the closed schema refuses one (RL020) |
+| `maxItems` | 1 to 100 |
+| `initial` | Exactly `{"mode": "all"}` (RL023). A page cannot know which items each site's viewers may see. A publisher may set a selected default through the host's defaults workflow |
+| Dynamic lists per page | At most 4 (RL021). The 32-field limit still counts every field |
+| Static fields | Unchanged: `enum` and `enumList` keep 32 options |
+
+### 8.3 Values
+
+| Form | Where | Shape |
+| --- | --- | --- |
+| All | saved and effective | `{"mode": "all"}`: every item the viewer may see now, including items added later |
+| Selected (saved) | `set`, stored record | `{"mode": "selected", "ids": [...]}`: 1 to `maxItems` unique ids in the viewer's order. Each id is printable ASCII, at most 40 characters, and matches the catalog's `idPattern` |
+| Selected, keep withheld (saved) | `set` only | `{"mode": "selected", "ids": [...], "keepWithheld": true}` |
+| Selected (effective) | `hydrate`, `ack` | `{"mode": "selected", "ids": [...], "withheld": n}`: the saved ids the viewer may see now, in saved order, and a count of the others |
+
+Save semantics:
+
+- **Explicit replacement** (`keepWithheld` absent or false): the stored list
+  becomes exactly the ids sent.
+- **Scoped edit** (`keepWithheld: true`): the stored list becomes the ids
+  sent followed by the saved ids the viewer cannot see now, in their saved
+  order. The page never learns those ids.
+- **All**: `{"mode": "all"}`.
+- **Reset**: `unset` for this key, or `reset` for the page, as in section 5.
+
+Every id in a save must be one the viewer may see now. Otherwise the whole
+save is refused with `settings.choice-unavailable` and nothing changes,
+including other keys in the same save. Temporary absence never deletes a
+saved id: when an item returns, it is shown again in its saved position. The
+host may record whether an id is absent or revoked; the page sees only the
+`withheld` count. The 8,192-byte stored record and 65,536-byte effective view
+limits of section 2 apply unchanged.
+
+### 8.4 Catalog lookup
+
+| Type | From | Payload |
+| --- | --- | --- |
+| `rlab.page.settings.catalog` | page | `declarationSha256`, `key`, optional `search` (plain text, at most 40 characters), optional `cursor` (opaque, from the previous answer), optional `pageSize` (1 to 100, default 50) |
+| `rlab.host.settings.catalog` | host | `requestId`, `declarationSha256`, `key`, `catalogVersion`, `items` (at most 100 `{id, label}`), `nextCursor` (opaque or `null`), `total` |
+
+`total` counts the matching items the viewer may see. The host binds each
+cursor to the session, declaration, key, viewer and search; a cursor from any
+other context is refused with `settings.cursor-invalid`. A lookup is a read:
+it writes nothing and grants nothing. A page that adds a tenant, site,
+member, URL, query or resolver to the payload is refused
+(`settings.malformed`).
+
+### 8.5 Negotiation
+
+A host offers dynamic lists by advertising page-settings `1.1.0` or later
+with `status: "supported"` and naming the catalog under `dynamicLists`:
+
+```json
+"dynamicLists": {"version": "1.0.0",
+                 "catalogs": ["com.ratehighway.utilization4.car-classes"],
+                 "limits": {"selectedItems": 100, "idLength": 40, "pageSize": 100}}
+```
+
+| Page | Host | Outcome |
+| --- | --- | --- |
+| Optional, dynamic list | Supported 1.1 with the catalog | `enabled` |
+| Optional, dynamic list | Anything else | `visit-only` |
+| Required, dynamic list | No `pageSettings`, unavailable, or 1.0 | RL025 |
+| Required, dynamic list | Supported 1.1 without the catalog | RL028 |
+| Any | `dynamicLists` with an unapproved catalog, or on a 1.0 advertisement | RL007 |
+| 0.5 page with a dynamic list | 0.4 checker or host | Refused before display, as in section 3 |
+
+A 1.0 declaration keeps its 1.0 binding: central review binds a 1.1 page with
+`contractVersion` set to its own version.
+
+### 8.6 Offline checks and online authorization
+
+The package checker, upload preflight and central review check the
+declaration, the catalog identifier and the shape of every value offline.
+They never contact a catalog. Whether an item is one a viewer may see is
+decided online by the host on every lookup, save and query, using the
+viewer's current membership, page audience, grant, allowed locations and
+delegation. Passing the offline checks is not evidence that any host
+authorizes a catalog.
+
+### 8.7 The Utilization 4 car class catalog
+
+`com.ratehighway.utilization4.car-classes` 1.0.0. One item is one SIPP code
+string, exactly as `GET /v1/utilization4/scope` returns it in
+`locations[].carClasses` for the locations the launch's grant allows, within
+the launch's one organization. The catalog is the union across those
+locations. The same code at two locations is the same item, so one choice
+applies across locations on a page. A pattern such as `*CAR`, which the
+utilization query accepts, is not an item (`^[A-Z0-9]{1,8}$`). The service
+contract provides no display label, so the item label is the code. Source:
+`RateHighway/RevenueLab.Build.API` `docs/UTILIZATION4-SERVICE.md` section 5
+and `docs/UTILIZATION4-BUILDER.md` section 6 at `1277e6f`.
+
+### 8.8 Example
+
+Synthetic fixtures: [`utilization-grid.declaration.json`](../../fixtures/page-settings/dynamic-list/utilization-grid.declaration.json),
+56 invented classes in [`catalog-c01-c56.json`](../../fixtures/page-settings/dynamic-list/catalog-c01-c56.json),
+saved values in [`values.json`](../../fixtures/page-settings/dynamic-list/values.json)
+and expected outcomes in [`expected.json`](../../fixtures/page-settings/dynamic-list/expected.json).
+A viewer pages the catalog (three answers of 20), chooses ten classes
+including C56 in their own order, and saves
+`{"mode": "selected", "ids": ["C56", "C03", "C11", "C07", "C42", "C19", "C01", "C30", "C25", "C14"]}`.
+On another device the host returns the same ten in that order. If two of
+them are not available at another location, the host returns eight with
+`"withheld": 2` and the page says "8 of your 10 classes are available here."

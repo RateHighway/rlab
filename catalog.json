@@ -492,13 +492,13 @@
       "schemas": [
         {
           "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
-          "sha256": "4f8caf8a84be2fa070d160ac89e8edf30a423140866d7a26b296e9d728414371",
+          "sha256": "5b4b1aeb083727f13ff7132f8082dc5303548c9a3291f14a592909610c75cdc9",
           "id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
           "documentSchemaIdentifier": null
         },
         {
           "path": "profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
-          "sha256": "594fe14c4adf9df7944b577555893c5862d93de520531a65a1e53017e575190c",
+          "sha256": "18a7dc14e8d0683b74705da76ee46f6bb6218255f8ddd499470af05f708526a3",
           "id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
           "documentSchemaIdentifier": null
         },
@@ -531,13 +531,17 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "de0a04708f34c49772021b5b1bf7ef6caeba545ef29ff4a41d38e544d68a2cde"
+          "sha256": "f72ded7b66e8705b58c0ec3a4e75739ded8baeb324508155d0815e3d98e353c2"
         }
       ],
       "files": [
         {
           "path": "profiles/browser-0.5/README.md",
           "sha256": "112350b9d02fec6fa085d7ec924de76ea5554f406f1abbb40930b3e6f2bd3081"
+        },
+        {
+          "path": "profiles/browser-0.5/catalogs/dynamic-list-catalogs-1.0.json",
+          "sha256": "5a312aff1d679ff375889d6741b7929ff568099f71abb55ce67eb4a3d250e63e"
         },
         {
           "path": "profiles/browser-0.5/docs/DEVELOPER-GUIDE.md",
@@ -593,11 +597,79 @@
         },
         {
           "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
-          "sha256": "c8709bab171f455b0ac4d1efc7e85fe8b96adea440616b3075f47ad202fc72ab"
+          "sha256": "a056fc0f628e05775e8f4dbe4ab37f3bc9f35c7c5798f33d684d1388024a19f9"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
           "sha256": "affbdad676ffac3086e5ffa9acc5f6490c01e7908241b971e395c95b711c425c"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-c01-c56.json",
+          "sha256": "27788d29d1f67b986f14c94c8c0feff5796eed1e1b75b0a957118bd185f2f1cc"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/expected.json",
+          "sha256": "abaeb124c61d802861ffaa7d0c84be31fdaeecce8edddd2bb850961d926ca464"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/five-lists.declaration.json",
+          "sha256": "a9414fe7bfdc2ffd7ea4fce969f3e78bcaa981960d6a9cadefac489ddfb41475"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/host-advertisement.synthetic-1.1-no-catalog.json",
+          "sha256": "3fde0321fbe7e93618aac9e2a5940f7d22c49fdc4bab480a9b766d4b98fb8ead"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/host-advertisement.synthetic-dynamic.json",
+          "sha256": "8d3fe0217fc537d9a8a144996ebff30eac45729d9eb386679143e8f45a2e4d44"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/host-advertisement.unapproved-catalog.json",
+          "sha256": "253ab2e74cb55b66752b900ad0ebddaf13003a483a0d52bf3fba56aca20a4c99"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/initial-selected.declaration.json",
+          "sha256": "36bf41daac25bad11faf8a2dfc039d34b585ace34c6b8fc8493402daff9808a6"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/over-max-items.declaration.json",
+          "sha256": "5c387ba79dcf193d58c1f8873647fc7e8fc898ec8e244385e3970081ec4e19e7"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/query.declaration.json",
+          "sha256": "e5ce8a03597e232129c4d33f75c1e81300ad9a8c1be2176d7b0abc2218abbcef"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/resolver.declaration.json",
+          "sha256": "1bc3f0deb837af901468ba5d60d8237150566bee10fbbf3fb9439cca18eafa2d"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/tenant.declaration.json",
+          "sha256": "e2259f56d2a3ad50e2b5787a681fa65d91f09aaf7fa4ccb67de656a4976301fb"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/unknown-catalog.declaration.json",
+          "sha256": "3e47458f68b2979e27519313d10105eb0e2abffcecc8b0edf2a6bfb21ee7cb1e"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/unknown-major-required.declaration.json",
+          "sha256": "0619dc056a2c4ba50dcf151fe3db2d4f45b5a7e5171b7d7f0bb29eae5a92e039"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/utilization-grid-required.declaration.json",
+          "sha256": "6eb066b528fce55984471ff725405fd33cc2ff099aa16d6590ba478945b1ac4e"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/utilization-grid.declaration.json",
+          "sha256": "420e4ae1c090a45c3902f07026471801dccf53b3d18c6bab0eafaba016df501f"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/values.json",
+          "sha256": "00999f16e0c59a45761fc92089094b5e2eb47de4b5d0fcce06b338b4d36f4b2f"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/version-1.0.declaration.json",
+          "sha256": "f526e0059636a1697e88890e5c63e881ff45acd4b29520e6d0a5323c82f75576"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/expected.json",
@@ -673,11 +745,11 @@
         },
         {
           "path": "profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
-          "sha256": "4f8caf8a84be2fa070d160ac89e8edf30a423140866d7a26b296e9d728414371"
+          "sha256": "5b4b1aeb083727f13ff7132f8082dc5303548c9a3291f14a592909610c75cdc9"
         },
         {
           "path": "profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
-          "sha256": "594fe14c4adf9df7944b577555893c5862d93de520531a65a1e53017e575190c"
+          "sha256": "18a7dc14e8d0683b74705da76ee46f6bb6218255f8ddd499470af05f708526a3"
         },
         {
           "path": "profiles/browser-0.5/schemas/rlab-host-0.5.schema.json",
@@ -689,15 +761,23 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "2f5010222353ff8abd6d315b9069f6e13e9e2ec9c90398a9074089c4a45c743a"
+          "sha256": "5aacdbf6cc110266b18cba0750526c5418ae36ccac393d5f93c39d636f2ca9b3"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
           "sha256": "854d54ecf1bd5512ca18042b4f5dba97f00ed4e8077302352f17f74cfb022dc2"
         },
         {
+          "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
+          "sha256": "06c8b3d687f3b0220b1e1500c4ccd4b90bcb85dd0fc42b094d52c27d2fd69e20"
+        },
+        {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
           "sha256": "76317e28208db696a26ac61e4d2d1bab1ba27d06ad828137fa6ef19b07da1c71"
+        },
+        {
+          "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
+          "sha256": "a75effcaaa4d38fd9fdf45a3478db381f07a8c72e8fbdec1cb92ca8a6f45a629"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",
@@ -709,7 +789,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "de0a04708f34c49772021b5b1bf7ef6caeba545ef29ff4a41d38e544d68a2cde"
+          "sha256": "f72ded7b66e8705b58c0ec3a4e75739ded8baeb324508155d0815e3d98e353c2"
         },
         {
           "path": "profiles/browser-0.5/tools/rlab.py",

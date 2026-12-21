@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-host-1.0.schema.json",
   "title": "RevenueLab page settings host advertisement 1.0",
-  "description": "The value of the optional pageSettings field in an RLAB-PAGE-0.5 host capability document (rlab-host-0.5.schema.json). It says whether the host remembers personal page settings for com.ratehighway.rlab.page-settings 1.x. status \"supported\": the host stores and serves settings under this contract. status \"unavailable\": the host knows the contract but does not store settings now. A host document without pageSettings means the same as \"unavailable\". With \"unavailable\", a page whose pageSettings has required: true is refused (RL025) and shown as unavailable; a page with required: false launches and its controls last for the visit only. This is the only definition of the field; tools/rlab.py checks host[\"pageSettings\"] against it (RL020). A host sets \"supported\" only after its checker, host runtime, storage isolation and registry all support this pinned contract. It grants no permission. Example: {\"capability\": \"com.ratehighway.rlab.page-settings\", \"version\": \"1.0.0\", \"status\": \"unavailable\", \"limits\": {\"fields\": 32, \"valueBytes\": 8192, \"effectiveBytes\": 65536}}",
+  "description": "The value of the optional pageSettings field in an RLAB-PAGE-0.5 host capability document (rlab-host-0.5.schema.json). It says whether the host remembers personal page settings for com.ratehighway.rlab.page-settings 1.x. status \"supported\": the host stores and serves settings under this contract. status \"unavailable\": the host knows the contract but does not store settings now. A host document without pageSettings means the same as \"unavailable\". With \"unavailable\", a page whose pageSettings has required: true is refused (RL025) and shown as unavailable; a page with required: false launches and its controls last for the visit only. This is the only definition of the field; tools/rlab.py checks host[\"pageSettings\"] against it (RL020). A host sets \"supported\" only after its checker, host runtime, storage isolation and registry all support this pinned contract. Optional dynamicLists (contract 1.1.0, section 8) names the approved catalogs the host resolves; absent means no dynamic lists. It grants no permission. Example: {\"capability\": \"com.ratehighway.rlab.page-settings\", \"version\": \"1.0.0\", \"status\": \"unavailable\", \"limits\": {\"fields\": 32, \"valueBytes\": 8192, \"effectiveBytes\": 65536}}",
   "type": "object",
   "additionalProperties": false,
   "required": ["capability", "version", "status", "limits"],
@@ -28,6 +28,29 @@
         "fields": {"const": 32, "description": "Most settings one page may declare."},
         "valueBytes": {"const": 8192, "description": "Largest stored record (one viewer's choices, one site's defaults, or the starting values), in bytes of canonical JSON."},
         "effectiveBytes": {"const": 65536, "description": "Largest merged view the host sends in hydrate and ack, in bytes of canonical JSON."}
+      }
+    },
+    "dynamicLists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "catalogs", "limits"],
+      "description": "Optional. Present only on a host that serves page-settings 1.1.0 or later and resolves dynamic lists through its own authorized service broker. Names the approved catalogs (catalogs/dynamic-list-catalogs-1.0.json) it resolves. A page whose dynamicList names a catalog missing here is refused when required (RL028) and runs visit-only when optional. No host advertises it today.",
+      "properties": {
+        "version": {"type": "string", "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$", "description": "Dynamic list contract version, 1.x."},
+        "catalogs": {
+          "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+          "items": {"type": "string", "maxLength": 100, "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*){2,6}$"}
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selectedItems", "idLength", "pageSize"],
+          "properties": {
+            "selectedItems": {"const": 100, "description": "Most item ids one stored dynamic value may hold."},
+            "idLength": {"const": 40, "description": "Longest item id, in ASCII characters."},
+            "pageSize": {"const": 100, "description": "Most items in one catalog answer."}
+          }
+        }
       }
     }
   }

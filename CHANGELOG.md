@@ -1,5 +1,28 @@
 # Changelog
 
+## Page settings 1.1.0: dynamic lists (Draft, unadvertised) - 2026-12-21
+
+- Added the `dynamicList` field to [page settings](profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md#8-dynamic-lists-contract-110-unadvertised)
+  1.1.0: a viewer's ordered choice from an approved server-owned catalog.
+  The page names the catalog by identifier only; no URL, query, tenant,
+  member or resolver field exists. Values are `{"mode": "all"}` or
+  `{"mode": "selected", "ids": [...]}`, 1 to 100 unique ids of at most 40
+  ASCII characters. Static `enum` and `enumList` keep 32 options; the
+  32-field, 8,192-byte and 65,536-byte limits are unchanged.
+- One approved catalog, `com.ratehighway.utilization4.car-classes`, in
+  [`catalogs/dynamic-list-catalogs-1.0.json`](profiles/browser-0.5/catalogs/dynamic-list-catalogs-1.0.json),
+  marked `unadvertised`. An item is one SIPP code as the Utilization 4 scope
+  returns it; patterns such as `*CAR` are refused.
+- New package codes RL027 (unapproved catalog, or a dynamic list under
+  1.0.x) and RL028 (required catalog not advertised). New runtime codes
+  `settings.choice-unavailable`, `settings.cursor-invalid` and
+  `settings.catalog-unavailable`. New catalog lookup messages with
+  host-bound cursors. Optional `dynamicLists` in the host advertisement.
+- SDK: `createCatalogReader`, `selection` helpers and the saved/effective
+  value forms. Synthetic fixtures with 56 invented classes and tests.
+- 1.0 declarations, their digests and bindings are unchanged. No host
+  advertises dynamic lists.
+
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 
 - Added [`profiles/browser-0.5/`](profiles/browser-0.5/README.md), Draft

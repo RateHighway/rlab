@@ -52,6 +52,28 @@ Try a second publication with 7 days and grouping by location. A new viewer shou
 
 **Without MCP**, save or copy this Markdown and give it to your assistant with the attachable `rlab-standard.md` and the starter ZIP from **Upload page**. Have it return one ZIP with editable source and previews captured from the page using sample data. Sign in, run **Check before uploading**, upload the ZIP and follow the normal review. If you test only the visit-only preview, record that cross-device saving still needs a supported host.
 
+## Remember a choice from a list the page does not know
+
+**Draft, not offered by any host.** Page settings version 1.1.0 adds a dynamic list: a viewer chooses and orders items from a list that only the host knows, such as the car classes their access allows. No host offers it yet, including RevenueLab.build. A page that requires it is refused everywhere today. An optional one works for the visit only. Read [section 8 of the settings contract](../profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md#8-dynamic-lists-contract-110-unadvertised) for the exact rules.
+
+The page names an approved list by its identifier, for example `com.ratehighway.utilization4.car-classes`. The page never supplies a web address, a database query, an organization, a person or code that fetches the list. The host gets the list through its own service connection and shows each viewer only the items they may see. The host saves the item codes the viewer picked. It does not save the list itself or any figures.
+
+| Control | Key | Allowed values | Starting value |
+| --- | --- | --- | --- |
+| Car classes | `carClasses` | All available classes, or 1 to 100 chosen classes in the viewer’s order | All available classes |
+
+Try it with the synthetic list of 56 invented classes, C01 through C56, in [`catalog-c01-c56.json`](../profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-c01-c56.json):
+
+1. **Choose ten.** Load the list a page at a time. Pick ten classes including C56, and put C56 first. Save once. The saved value is the ten codes in that order.
+2. **Open it on another device.** The same ten classes appear in the same order. The utilization figures are fresh. Only the choice was saved.
+3. **A second viewer** on the same page still sees all available classes until they choose their own.
+4. **Fewer classes here.** If two of the ten are not available at another location, the page says “8 of your 10 classes are available here.” The two are not deleted. They come back when they are available again.
+5. **Start over.** “Use publisher default” for Car classes, or “Use publisher defaults for this page”, removes the personal choice.
+
+A save that includes a class the viewer can no longer see is refused as a whole, with nothing changed. Load the list again and choose from what it shows.
+
+> Build the Utilization Grid with a Car classes control from page settings 1.1.0 section 8 and synthetic classes C01 through C56. Check the target host first. Only if it advertises page settings 1.1.0 as supported and lists `com.ratehighway.utilization4.car-classes` under `dynamicLists`, declare the `dynamicList` field and use `createCatalogReader` and `selection` from the helper. Otherwise build a visit-only page, say so on the page, and keep this worksheet in the source for the upgrade.
+
 ## Check the result before release
 
 On the candidate host, test a first visit, a returning viewer on a second device, a later publisher revision and both reset actions. Repeat with two sites in one organization and with two organizations, including a person authorized for both. Give each site a different sample default. Within each authorized context, confirm its default and a successful personal save. Across each boundary, verify that a read reveals no other values and a write changes nothing there. Release requires separate passing evidence for both boundaries.
