@@ -379,6 +379,24 @@ class Messages(unittest.TestCase):
                 with self.assertRaises(ps.SettingsInvalid) as c:
                     ps.check_host_message(self.host_reply(**change), GRID, self.session)
                 self.assertEqual(c.exception.code, 'settings.malformed')
+        stale = self.host_reply(declarationSha256='sha256:' + '0' * 64)
+        with self.assertRaises(ps.SettingsInvalid) as c:
+            ps.check_host_message(stale, GRID, self.session)
+        self.assertEqual(c.exception.code, 'settings.session-mismatch')
+        other = self.host_reply(); other['sessionId'] = OTHER_SESSION
+        with self.assertRaises(ps.SettingsInvalid) as c:
+            ps.check_host_message(other, GRID, self.session)
+        self.assertEqual(c.exception.code, 'settings.session-mismatch')
+
+    def test_catalog_request_fixture_cases(self):
+        """The requests the browser reader refuses to send are the ones the reference refuses."""
+        requests = fx('catalog-requests.json')
+        for n, extra in enumerate(requests['valid'], 1):
+            with self.subTest(valid=extra):
+                self.assertEqual(self.page(dict(extra, key='carClasses'), n), 'rlab.page.settings.catalog')
+        for name, extra in requests['invalid'].items():
+            with self.subTest(invalid=name):
+                self.refused(dict(extra, key='carClasses'), 'settings.malformed')
 
     def test_catalog_reply_fixture_cases(self):
         """Reader follow-up: the same replies the browser reader must ignore, refused by the reference."""
@@ -397,15 +415,6 @@ class Messages(unittest.TestCase):
                 with self.assertRaises(ps.SettingsInvalid) as c:
                     ps.check_host_message(message('rlab.host.settings.catalog', 3, payload, 2), GRID, self.session)
                 self.assertEqual(c.exception.code, case['code'])
-
-        stale = self.host_reply(declarationSha256='sha256:' + '0' * 64)
-        with self.assertRaises(ps.SettingsInvalid) as c:
-            ps.check_host_message(stale, GRID, self.session)
-        self.assertEqual(c.exception.code, 'settings.session-mismatch')
-        other = self.host_reply(); other['sessionId'] = OTHER_SESSION
-        with self.assertRaises(ps.SettingsInvalid) as c:
-            ps.check_host_message(other, GRID, self.session)
-        self.assertEqual(c.exception.code, 'settings.session-mismatch')
 
     def test_hydrate_carries_the_effective_form(self):
         def hydrate(value):

@@ -328,6 +328,12 @@ reply is ignored and the request keeps waiting until a valid reply, a
 refusal with a known code, or its timeout. A refusal with an unknown code is
 ignored the same way.
 
+The page never sends a lookup the host would refuse: `pageSize` is a whole
+number from 1 to 100, `search` is text without control characters, `<` or
+`>` (longer text is cut to 40 characters), and `cursor` is exactly a cursor
+the host returned. A reply never holds more than 100 items, whatever page
+size was asked for.
+
 `total` counts the matching items the viewer may see. The host binds each
 cursor to the session, declaration, key, viewer and search; a cursor from any
 other context is refused with `settings.cursor-invalid`. A lookup is a read:

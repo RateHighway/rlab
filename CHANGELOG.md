@@ -37,6 +37,10 @@
   request id, and keeps the request waiting. The SDK carries the approved
   catalog table (kept equal to the registry by a test) and checks saved and
   effective ids against it. A refusal with an unknown code is ignored.
+- Re-review: the reader refuses, without sending, a `pageSize` that is not a
+  whole number from 1 to 100, search text with control characters or `< >`,
+  and a malformed cursor; it never accepts more than 100 items. Shared
+  fixture `catalog-requests.json` drives the Node and Python tests.
 
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 

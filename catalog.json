@@ -597,7 +597,7 @@
         },
         {
           "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
-          "sha256": "1ad0c8a8f4a2139639973e7c39af6bac0a9547a271b45a0e7fdab6985eafff70"
+          "sha256": "5ab97bcd6f35e33fec237e022fbdb5feccfcc2daf4a89559878c1a4010288341"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
@@ -609,7 +609,11 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-replies.json",
-          "sha256": "834effcf124c93305707532240b589f57a89e3846b2470835d1786a8d18e9c6d"
+          "sha256": "5df19844f090d6e6cd035b2b12ca6e7e62e5c30dba5002cb3d8d50654beff0b3"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-requests.json",
+          "sha256": "9f9b4060eaa201ee623caefce8e0b938d9064c104c34172343e9b815b19bb595"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/expected.json",
@@ -773,7 +777,7 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "0fb0ac90f7b93f7f34020bf15d03cec26f694953e8fe7f8b65855afebf1636b4"
+          "sha256": "69f5e309e9ca5344769cd0d4d03cc2348c59d49dabacac21554897927e9ef58c"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
@@ -781,7 +785,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
-          "sha256": "4fb85af140d80e4003671400cd62f20039e1bee7bb8ab242945d4a200aa8cc62"
+          "sha256": "f9b7f2ceefcaf168d4b2fc8ad7dd3b32ef68c72ae6abf651bd4cf4fdd3abe027"
         },
         {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
@@ -789,7 +793,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
-          "sha256": "ff4baea08b52042aa9faededa5561332c6be75e001658972f26deab69eaebf27"
+          "sha256": "3c738208d5a555cd59dd32c070acdf7e8c384096ab9bb9aebdcb75a8e2036444"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",

@@ -586,12 +586,24 @@
     if (!catalog) throw new Error('settings.catalog-unavailable');
     const timers = options.timers || { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
     const waiting = new Map();
+    // A request the host would refuse as malformed is refused here, without sending anything:
+    // pageSize a whole number 1 to 100, search plain text without control characters or < >
+    // (longer text is cut to 40 characters), cursor exactly as the host returned it.
     function load(request) {
       const r = request || {};
       const payload = { declarationSha256: options.declarationSha256, key: options.key };
-      if (r.search) payload.search = String(r.search).slice(0, 40);
-      if (r.cursor) payload.cursor = r.cursor;
-      if (r.pageSize) payload.pageSize = r.pageSize;
+      if (r.search !== undefined && r.search !== '') {
+        if (typeof r.search !== 'string' || /[\u0000-\u001f<>]/.test(r.search)) return Promise.reject(new Error('settings.malformed'));
+        payload.search = Array.from(r.search).slice(0, 40).join('');
+      }
+      if (r.cursor !== undefined && r.cursor !== null) {
+        if (typeof r.cursor !== 'string' || !/^[A-Za-z0-9_.-]{1,512}$/.test(r.cursor)) return Promise.reject(new Error('settings.malformed'));
+        payload.cursor = r.cursor;
+      }
+      if (r.pageSize !== undefined) {
+        if (!Number.isSafeInteger(r.pageSize) || r.pageSize < 1 || r.pageSize > 100) return Promise.reject(new Error('settings.malformed'));
+        payload.pageSize = r.pageSize;
+      }
       const id = typeof options.send === 'function' ? options.send('rlab.page.settings.catalog', payload) : null;
       if (!id) return Promise.reject(new Error('settings.unavailable'));
       return new Promise((resolve, reject) => {
@@ -611,7 +623,7 @@
       if (!exactKeys(p, ['requestId', 'declarationSha256', 'key', 'catalog', 'catalogVersion', 'items', 'nextCursor', 'total']) ||
           p.declarationSha256 !== options.declarationSha256 || p.key !== options.key ||
           p.catalog !== field.catalog || p.catalogVersion !== catalog.version || !Array.isArray(p.items) ||
-          p.items.length > w.pageSize || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
+          p.items.length > Math.min(w.pageSize, 100) || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
           !(p.nextCursor === null || (typeof p.nextCursor === 'string' && /^[A-Za-z0-9_.-]{1,512}$/.test(p.nextCursor))) ||
           !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && typeof i.label === 'string' &&
                          i.label.length >= 1 && i.label.length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||

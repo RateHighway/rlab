@@ -267,3 +267,46 @@ test('reader follow-up: the controller ignores a refusal with an unknown code an
   s.receive('rlab.host.settings.ack', { requestId: save.id, declarationSha256: DIGEST, revision: 1, values: { groupBy: 'pickupDate', carClasses: { mode: 'selected', ids: TEN, withheld: 0 } }, personalKeys: ['carClasses'] });
   assert.equal(s.hasUnsaved(), false);
 });
+
+// Re-review of 8de0fb4: the reader never sends a request the host would refuse, and never accepts more
+// than 100 items whatever page size was asked for.
+const requests = JSON.parse(fs.readFileSync(path.join(FIX, 'catalog-requests.json'), 'utf8'));
+
+test('reader refuses an out-of-range page size, unsafe search or bad cursor without sending', async () => {
+  const sent = []; const t = timers(); let n = 0;
+  const reader = S.createCatalogReader({ declaration, declarationSha256: DIGEST, key: 'carClasses', timers: t,
+    send: (type, payload) => { const id = '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4ddf' + String(++n).padStart(2, '0'); sent.push({ type, payload, id }); return id; } });
+  for (const [name, r] of Object.entries(requests.invalid)) {
+    await assert.rejects(reader.load(r), /settings\.malformed/, name);
+    assert.equal(sent.length, 0, name);
+  }
+  assert.equal(reader.pending(), 0);
+  for (const r of requests.valid) { reader.load(r).catch(() => {}); }
+  assert.equal(sent.length, requests.valid.length);
+  for (const m of sent) {
+    const p = m.payload;
+    assert.ok(p.pageSize === undefined || (Number.isSafeInteger(p.pageSize) && p.pageSize >= 1 && p.pageSize <= 100));
+  }
+  // Longer search text is cut to 40 characters (code points), never to half a character.
+  reader.load({ search: '😀'.repeat(50) }).catch(() => {});
+  assert.equal(Array.from(sent.at(-1).payload.search).length, 40);
+  assert.equal(sent.at(-1).payload.search, '😀'.repeat(40));
+  t.fire();
+});
+
+test('reader refuses a reply with more than 100 items even for the largest page size', async () => {
+  const sent = []; const t = timers(); let n = 0;
+  const reader = S.createCatalogReader({ declaration, declarationSha256: DIGEST, key: 'carClasses', timers: t,
+    send: (type, payload) => { const id = '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4def' + String(++n).padStart(2, '0'); sent.push({ type, payload, id }); return id; } });
+  await assert.rejects(reader.load({ pageSize: 500 }), /settings\.malformed/);
+  const p = reader.load({ pageSize: 100 });
+  const req = sent.at(-1);
+  const base = Object.assign(JSON.parse(JSON.stringify(replies.valid)), { requestId: req.id, declarationSha256: DIGEST });
+  const over = Object.assign({}, base, replies.invalid['over-one-hundred-items'].set);
+  assert.equal(over.items.length, 101);
+  assert.equal(reader.receive('rlab.host.settings.catalog', over), false);
+  assert.equal(reader.pending(), 1);
+  const hundred = Object.assign({}, base, { items: over.items.slice(0, 100), total: 101 });
+  assert.equal(reader.receive('rlab.host.settings.catalog', hundred), true);
+  assert.equal((await p).items.length, 100);
+});

@@ -1,0 +1,48 @@
+{
+  "about": "Catalog lookup requests for the carClasses field of utilization-grid.declaration.json. Tests add declarationSha256. The Python reference refuses each invalid request with settings.malformed; the browser reader refuses to send it (settings.malformed).",
+  "valid": [
+    {},
+    {
+      "pageSize": 1
+    },
+    {
+      "pageSize": 100
+    },
+    {
+      "search": "c5",
+      "pageSize": 20
+    },
+    {
+      "cursor": "MjA.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "invalid": {
+    "page-size-zero": {
+      "pageSize": 0
+    },
+    "page-size-101": {
+      "pageSize": 101
+    },
+    "page-size-500": {
+      "pageSize": 500
+    },
+    "page-size-fraction": {
+      "pageSize": 2.5
+    },
+    "page-size-text": {
+      "pageSize": "20"
+    },
+    "search-control-character": {
+      "search": "C0\u0001"
+    },
+    "search-markup": {
+      "search": "<b>"
+    },
+    "search-not-text": {
+      "search": 5
+    },
+    "cursor-bad-characters": {
+      "cursor": "a b"
+    }
+  }
+}
