@@ -531,7 +531,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "1efc9c5a7dbd4a1c0271a770f155d03003767449e165e8c1c7d2b3b0a174abab"
+          "sha256": "230c04918d988f76e3bf1f1504e541a14916b0ed7672adacfa5814988151cce3"
         }
       ],
       "files": [
@@ -597,7 +597,7 @@
         },
         {
           "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
-          "sha256": "200a46cddcc6fc30aaa86f48e29a6e5176b0c3582fbe1f5f6c782e1db96274b1"
+          "sha256": "1ad0c8a8f4a2139639973e7c39af6bac0a9547a271b45a0e7fdab6985eafff70"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
@@ -606,6 +606,10 @@
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-c01-c56.json",
           "sha256": "27788d29d1f67b986f14c94c8c0feff5796eed1e1b75b0a957118bd185f2f1cc"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-replies.json",
+          "sha256": "834effcf124c93305707532240b589f57a89e3846b2470835d1786a8d18e9c6d"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/expected.json",
@@ -769,7 +773,7 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "9830894afa09ca1277713bbeb62be45cd584938bde7a999e5ec163a6fb2ab685"
+          "sha256": "0fb0ac90f7b93f7f34020bf15d03cec26f694953e8fe7f8b65855afebf1636b4"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
@@ -777,7 +781,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
-          "sha256": "1f153386281d40f0967b985a1fddde5d31da1f0575fe374cc70995cf66855c72"
+          "sha256": "4fb85af140d80e4003671400cd62f20039e1bee7bb8ab242945d4a200aa8cc62"
         },
         {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
@@ -785,7 +789,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
-          "sha256": "d33aed436e2b5b3d0a61411a96e41ea692fcf6832e0ab80ffe71791a384f48b9"
+          "sha256": "ff4baea08b52042aa9faededa5561332c6be75e001658972f26deab69eaebf27"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",
@@ -797,7 +801,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "1efc9c5a7dbd4a1c0271a770f155d03003767449e165e8c1c7d2b3b0a174abab"
+          "sha256": "230c04918d988f76e3bf1f1504e541a14916b0ed7672adacfa5814988151cce3"
         },
         {
           "path": "profiles/browser-0.5/tools/rlab.py",

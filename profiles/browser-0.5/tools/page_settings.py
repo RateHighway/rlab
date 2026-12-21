@@ -644,11 +644,15 @@ def check_host_message(message, declaration, session):
         if kind.endswith('ack') and (not isinstance(payload['requestId'], str) or not UUID.fullmatch(payload['requestId'])):
             fail('settings.malformed', 'message.payload.requestId', RUNTIME['settings.malformed'][0])
     elif kind == 'rlab.host.settings.catalog':
-        _closed(payload, ['requestId', 'declarationSha256', 'key', 'catalogVersion', 'items', 'nextCursor', 'total'])
+        _closed(payload, ['requestId', 'declarationSha256', 'key', 'catalog', 'catalogVersion', 'items', 'nextCursor',
+                          'total'])
         fields = {f['key']: f for f in declaration['fields']}
         field = fields.get(payload['key']) if isinstance(payload['key'], str) else None
         if field is None or field['type'] != 'dynamicList':
             fail('settings.malformed', 'message.payload.key', RUNTIME['settings.malformed'][0])
+        # The reply names the declared catalog and its approved version; anything else is not this list.
+        if not isinstance(payload['catalog'], str) or payload['catalog'] != field['catalog']:
+            fail('settings.malformed', 'message.payload.catalog', RUNTIME['settings.malformed'][0])
         items = payload['items']
         if (not isinstance(items, list) or len(items) > MAX_PAGE_SIZE
                 or not all(isinstance(i, dict) and set(i) == {'id', 'label'} and _id_ok(field, i['id'])

@@ -1,0 +1,244 @@
+{
+  "about": "Host replies to one pending car-class catalog request (pageSize 20) for utilization-grid.declaration.json. Tests add requestId and declarationSha256. The page accepts only the valid reply; each invalid one is ignored and the request keeps waiting. The Python reference refuses each with the code given.",
+  "valid": {
+    "key": "carClasses",
+    "catalog": "com.ratehighway.utilization4.car-classes",
+    "catalogVersion": "1.0.0",
+    "items": [
+      {
+        "id": "C01",
+        "label": "Synthetic class C01"
+      },
+      {
+        "id": "C02",
+        "label": "Synthetic class C02"
+      },
+      {
+        "id": "C03",
+        "label": "Synthetic class C03"
+      },
+      {
+        "id": "C04",
+        "label": "Synthetic class C04"
+      },
+      {
+        "id": "C05",
+        "label": "Synthetic class C05"
+      },
+      {
+        "id": "C06",
+        "label": "Synthetic class C06"
+      },
+      {
+        "id": "C07",
+        "label": "Synthetic class C07"
+      },
+      {
+        "id": "C08",
+        "label": "Synthetic class C08"
+      },
+      {
+        "id": "C09",
+        "label": "Synthetic class C09"
+      },
+      {
+        "id": "C10",
+        "label": "Synthetic class C10"
+      },
+      {
+        "id": "C11",
+        "label": "Synthetic class C11"
+      },
+      {
+        "id": "C12",
+        "label": "Synthetic class C12"
+      },
+      {
+        "id": "C13",
+        "label": "Synthetic class C13"
+      },
+      {
+        "id": "C14",
+        "label": "Synthetic class C14"
+      },
+      {
+        "id": "C15",
+        "label": "Synthetic class C15"
+      },
+      {
+        "id": "C16",
+        "label": "Synthetic class C16"
+      },
+      {
+        "id": "C17",
+        "label": "Synthetic class C17"
+      },
+      {
+        "id": "C18",
+        "label": "Synthetic class C18"
+      },
+      {
+        "id": "C19",
+        "label": "Synthetic class C19"
+      },
+      {
+        "id": "C20",
+        "label": "Synthetic class C20"
+      }
+    ],
+    "nextCursor": "MjA.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "total": 56
+  },
+  "invalid": {
+    "catalog-version-changed": {
+      "set": {
+        "catalogVersion": "9.0.0"
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-version-number": {
+      "set": {
+        "catalogVersion": 1
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-other": {
+      "set": {
+        "catalog": "com.example.other.catalog"
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-missing": {
+      "remove": "catalog",
+      "code": "settings.malformed"
+    },
+    "id-number": {
+      "set": {
+        "items": [
+          {
+            "id": 17,
+            "label": "C01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "id-pattern": {
+      "set": {
+        "items": [
+          {
+            "id": "*CAR",
+            "label": "*CAR"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "id-lowercase": {
+      "set": {
+        "items": [
+          {
+            "id": "c01",
+            "label": "c01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-number": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": 17
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-markup": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "<script>"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "item-extra-field": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "C01",
+            "tenant": "org-b"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "duplicate-items": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "Synthetic class C01"
+          },
+          {
+            "id": "C02",
+            "label": "Synthetic class C02"
+          },
+          {
+            "id": "C01",
+            "label": "Synthetic class C01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "extra-field": {
+      "set": {
+        "tenant": "org-b"
+      },
+      "code": "settings.malformed"
+    },
+    "key-static": {
+      "set": {
+        "key": "groupBy"
+      },
+      "code": "settings.malformed"
+    },
+    "total-below-items": {
+      "set": {
+        "total": 3
+      },
+      "code": "settings.malformed"
+    },
+    "total-boolean": {
+      "set": {
+        "total": true
+      },
+      "code": "settings.malformed"
+    },
+    "next-cursor-bad": {
+      "set": {
+        "nextCursor": "a b"
+      },
+      "code": "settings.malformed"
+    },
+    "request-id-not-uuid": {
+      "set": {
+        "requestId": "abc"
+      },
+      "code": "settings.malformed"
+    },
+    "declaration-other": {
+      "set": {
+        "declarationSha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "code": "settings.session-mismatch"
+    }
+  }
+}

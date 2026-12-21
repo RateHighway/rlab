@@ -318,7 +318,15 @@ classes the viewer cannot see at this location.
 | Type | From | Payload |
 | --- | --- | --- |
 | `rlab.page.settings.catalog` | page | `declarationSha256`, `key`, optional `search` (plain text, at most 40 characters), optional `cursor` (opaque, from the previous answer), optional `pageSize` (1 to 100, default 50) |
-| `rlab.host.settings.catalog` | host | `requestId`, `declarationSha256`, `key`, `catalogVersion`, `items` (at most 100 `{id, label}`), `nextCursor` (opaque or `null`), `total` |
+| `rlab.host.settings.catalog` | host | `requestId`, `declarationSha256`, `key`, `catalog` (the declared catalog identifier), `catalogVersion` (the approved version of that catalog), `items` (at most the requested `pageSize`, never more than 100, `{id, label}`), `nextCursor` (opaque or `null`), `total` |
+
+A page accepts a catalog reply only when it answers a request the page sent
+and still waits for (`requestId`), for the same declaration and key, names the
+declared `catalog` and its approved `catalogVersion`, and every item has a
+text `id` that matches the catalog's `idPattern` and a text `label`. Any other
+reply is ignored and the request keeps waiting until a valid reply, a
+refusal with a known code, or its timeout. A refusal with an unknown code is
+ignored the same way.
 
 `total` counts the matching items the viewer may see. The host binds each
 cursor to the session, declaration, key, viewer and search; a cursor from any

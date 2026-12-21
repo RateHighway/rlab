@@ -30,6 +30,13 @@
   SDK no longer reports a false conflict for an identical concurrent
   selection; the guide tells builders to save with `keepWithheld: true`
   when classes are withheld.
+- Reader follow-up: the host catalog reply now names the declared `catalog`
+  as well as its approved `catalogVersion`. The browser reader ignores a
+  reply with another catalog or version, a non-text or out-of-rule id, a
+  non-text label, more items than requested, an extra field or another
+  request id, and keeps the request waiting. The SDK carries the approved
+  catalog table (kept equal to the registry by a test) and checks saved and
+  effective ids against it. A refusal with an unknown code is ignored.
 
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 

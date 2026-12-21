@@ -86,10 +86,24 @@
 
   // ---------- field values (contract section 2) ----------
   const DYNAMIC_ID = /^[\x21-\x7e]{1,40}$/;
+  // The approved catalogs (catalogs/dynamic-list-catalogs-1.0.json; a test keeps the two identical).
+  // A page accepts an id, and a catalog reply, only under the version and id rule listed here.
+  const CATALOGS = Object.freeze({
+    'com.ratehighway.utilization4.car-classes': Object.freeze({ version: '1.0.0', idPattern: /^[A-Z0-9]{1,8}$/ })
+  });
+  const catalogOf = field => (field && Object.prototype.hasOwnProperty.call(CATALOGS, field.catalog) ? CATALOGS[field.catalog] : null);
+  const catalogId = (field, x) => {
+    const c = catalogOf(field);
+    return typeof x === 'string' && DYNAMIC_ID.test(x) && !!c && c.idPattern.test(x);
+  };
+  // Runtime refusal codes (contract section 5 and 8). A refusal with any other code is malformed.
+  const REFUSAL_CODES = new Set(['settings.stale-revision', 'settings.invalid-value', 'settings.unknown-key',
+    'settings.too-large', 'settings.not-permitted', 'settings.session-mismatch', 'settings.malformed',
+    'settings.choice-unavailable', 'settings.cursor-invalid', 'settings.catalog-unavailable']);
   // dynamicList (1.1.0). view=false: a value the page saves ({mode:'all'} or {mode:'selected', ids,
   // keepWithheld?}). view=true: the effective value a host returns ({mode:'all'} or
   // {mode:'selected', ids, withheld}). The host checks each id against the viewer's access; the page
-  // checks only the shape.
+  // checks the shape and the approved catalog's id rule (CATALOGS).
   function dynamicAllowed(field, v, view) {
     if (!isObj(v)) return false;
     if (v.mode === 'all') return exactKeys(v, ['mode']);
@@ -104,7 +118,7 @@
       if (v.ids.length < 1) return false;
     }
     if (v.ids.length > field.maxItems || new Set(v.ids).size !== v.ids.length) return false;
-    return v.ids.every(x => typeof x === 'string' && DYNAMIC_ID.test(x));
+    return v.ids.every(x => catalogId(field, x));
   }
   function allowed(field, v, view) {
     switch (field.type) {
@@ -147,6 +161,7 @@
     if (!isObj(p)) return false;
     const keys = Object.keys(p);
     if (!['code', 'message', 'nextStep'].every(k => typeof p[k] === 'string' && p[k].length > 0)) return false;
+    if (!REFUSAL_CODES.has(p.code)) return false;
     if (!keys.every(k => ['code', 'message', 'nextStep', 'requestId', 'revision'].includes(k))) return false;
     if (p.requestId !== undefined && !UUID.test(p.requestId)) return false;
     if (p.revision !== undefined && !(Number.isSafeInteger(p.revision) && p.revision >= 0)) return false;
@@ -567,6 +582,8 @@
   function createCatalogReader(options) {
     const field = options.declaration.fields.find(f => f.key === options.key);
     if (!field || field.type !== 'dynamicList') throw new Error('settings.unknown-key');
+    const catalog = catalogOf(field);
+    if (!catalog) throw new Error('settings.catalog-unavailable');
     const timers = options.timers || { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
     const waiting = new Map();
     function load(request) {
@@ -579,7 +596,7 @@
       if (!id) return Promise.reject(new Error('settings.unavailable'));
       return new Promise((resolve, reject) => {
         const timer = timers.set(() => { waiting.delete(id); reject(new Error('settings.catalog-unavailable')); }, options.timeoutMs || 10000);
-        waiting.set(id, { resolve, reject, timer });
+        waiting.set(id, { resolve, reject, timer, pageSize: payload.pageSize || 50 });
       });
     }
     function receive(type, p) {
@@ -590,11 +607,13 @@
         waiting.delete(p.requestId); timers.clear(w.timer); w.reject(new Error(p.code)); return true;
       }
       if (type !== 'rlab.host.settings.catalog') return false;
-      if (!exactKeys(p, ['requestId', 'declarationSha256', 'key', 'catalogVersion', 'items', 'nextCursor', 'total']) ||
-          p.declarationSha256 !== options.declarationSha256 || p.key !== options.key || !Array.isArray(p.items) ||
-          p.items.length > 100 || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
+      // Every check fails closed: an invalid reply returns false and leaves the request pending.
+      if (!exactKeys(p, ['requestId', 'declarationSha256', 'key', 'catalog', 'catalogVersion', 'items', 'nextCursor', 'total']) ||
+          p.declarationSha256 !== options.declarationSha256 || p.key !== options.key ||
+          p.catalog !== field.catalog || p.catalogVersion !== catalog.version || !Array.isArray(p.items) ||
+          p.items.length > w.pageSize || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
           !(p.nextCursor === null || (typeof p.nextCursor === 'string' && /^[A-Za-z0-9_.-]{1,512}$/.test(p.nextCursor))) ||
-          !p.items.every(i => exactKeys(i, ['id', 'label']) && DYNAMIC_ID.test(i.id) && typeof i.label === 'string' &&
+          !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && typeof i.label === 'string' &&
                          i.label.length >= 1 && i.label.length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||
           new Set(p.items.map(i => i.id)).size !== p.items.length) return false;
       waiting.delete(p.requestId); timers.clear(w.timer);
@@ -630,6 +649,6 @@
     }
   });
 
-  return { CAPABILITY, CONTRACT_VERSION, DEBOUNCE_MS, COPY, DYNAMIC_COPY, canonical, digest, allowed, createHostBridge,
+  return { CAPABILITY, CONTRACT_VERSION, DEBOUNCE_MS, COPY, DYNAMIC_COPY, CATALOGS, canonical, digest, allowed, createHostBridge,
            createSettings, bindControl, createCatalogReader, selection };
 });

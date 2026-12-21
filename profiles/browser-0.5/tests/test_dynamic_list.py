@@ -364,7 +364,7 @@ class Messages(unittest.TestCase):
 
     def host_reply(self, **change):
         payload = {'requestId': '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4d6f01', 'declarationSha256': ps.digest(GRID),
-                   'key': 'carClasses', 'catalogVersion': '1.0.0', 'items': CATALOG[:50],
+                   'key': 'carClasses', 'catalog': CAT, 'catalogVersion': '1.0.0', 'items': CATALOG[:50],
                    'nextCursor': 'NTA.' + 'b' * 32, 'total': 56}
         payload.update(change)
         return message('rlab.host.settings.catalog', 3, payload, 2)
@@ -379,6 +379,25 @@ class Messages(unittest.TestCase):
                 with self.assertRaises(ps.SettingsInvalid) as c:
                     ps.check_host_message(self.host_reply(**change), GRID, self.session)
                 self.assertEqual(c.exception.code, 'settings.malformed')
+
+    def test_catalog_reply_fixture_cases(self):
+        """Reader follow-up: the same replies the browser reader must ignore, refused by the reference."""
+        replies = fx('catalog-replies.json')
+        base = dict(replies['valid'], requestId='0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4d6f01',
+                    declarationSha256=ps.digest(GRID))
+        self.assertEqual(ps.check_host_message(message('rlab.host.settings.catalog', 3, base, 2), GRID,
+                                               self.session), 'rlab.host.settings.catalog')
+        self.assertIn('catalog-version-changed', replies['invalid'])
+        self.assertIn('id-number', replies['invalid'])
+        for name, case in replies['invalid'].items():
+            payload = dict(base, **case.get('set', {}))
+            if 'remove' in case:
+                del payload[case['remove']]
+            with self.subTest(case=name):
+                with self.assertRaises(ps.SettingsInvalid) as c:
+                    ps.check_host_message(message('rlab.host.settings.catalog', 3, payload, 2), GRID, self.session)
+                self.assertEqual(c.exception.code, case['code'])
+
         stale = self.host_reply(declarationSha256='sha256:' + '0' * 64)
         with self.assertRaises(ps.SettingsInvalid) as c:
             ps.check_host_message(stale, GRID, self.session)

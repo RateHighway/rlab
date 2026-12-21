@@ -15,16 +15,16 @@ const catalog = JSON.parse(fs.readFileSync(path.join(FIX, 'catalog-c01-c56.json'
 const values = JSON.parse(fs.readFileSync(path.join(FIX, 'values.json'), 'utf8'));
 const DIGEST = 'sha256:' + 'c'.repeat(64);
 const TEN = ['C56', 'C03', 'C11', 'C07', 'C42', 'C19', 'C01', 'C30', 'C25', 'C14'];
+const CAT = 'com.ratehighway.utilization4.car-classes';
+const replies = JSON.parse(fs.readFileSync(path.join(FIX, 'catalog-replies.json'), 'utf8'));
 
 function timers() { const jobs = new Map(); let n = 1; return { set: (fn) => { jobs.set(n, fn); return n++; }, clear: id => jobs.delete(id), fire() { for (const [id, fn] of [...jobs]) { jobs.delete(id); fn(); } } }; }
 
 test('saved and effective forms are checked separately', () => {
   for (const [name, v] of Object.entries(values.valid)) assert.equal(S.allowed(field, v), true, name);
-  // Offline shape only: the SDK cannot know a catalog's exact pattern, so it refuses only shapes.
-  for (const name of ['duplicate', 'empty-selection', 'forty-one-characters', 'non-ascii', 'over-one-hundred',
-    'unknown-mode', 'all-with-ids', 'resolver-in-value', 'withheld-in-save', 'keep-withheld-not-boolean', 'list-not-object']) {
-    assert.equal(S.allowed(field, values.invalid[name]), false, name);
-  }
+  // The SDK knows each approved catalog's id rule, so every invalid saved value is refused.
+  for (const [name, v] of Object.entries(values.invalid)) assert.equal(S.allowed(field, v), false, name);
+  for (const [name, v] of Object.entries(values.invalidEffective)) if (name !== 'about') assert.equal(S.allowed(field, v, true), false, name);
   assert.equal(S.allowed(field, { mode: 'selected', ids: TEN.slice(0, 8), withheld: 2 }, true), true);
   assert.equal(S.allowed(field, { mode: 'selected', ids: TEN }, true), false);
   assert.equal(S.allowed(field, { mode: 'selected', ids: [], withheld: 10 }, true), true);
@@ -44,9 +44,9 @@ test('catalog reader pages 56 classes in three answers and binds replies to requ
     const offset = pages * 20; const items = catalog.slice(offset, offset + 20);
     const next = offset + 20 < 56 ? 'cur' + (offset + 20) : null;
     // A reply for another key or a forged extra field is ignored.
-    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'groupBy', catalogVersion: '1.0.0', items, nextCursor: next, total: 56 }), false);
-    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'carClasses', catalogVersion: '1.0.0', items, nextCursor: next, total: 56, tenant: 'org-b' }), false);
-    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'carClasses', catalogVersion: '1.0.0', items, nextCursor: next, total: 56 }), true);
+    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'groupBy', catalog: CAT, catalogVersion: '1.0.0', items, nextCursor: next, total: 56 }), false);
+    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'carClasses', catalog: CAT, catalogVersion: '1.0.0', items, nextCursor: next, total: 56, tenant: 'org-b' }), false);
+    assert.equal(reader.receive('rlab.host.settings.catalog', { requestId: req.id, declarationSha256: DIGEST, key: 'carClasses', catalog: CAT, catalogVersion: '1.0.0', items, nextCursor: next, total: 56 }), true);
     const page = await p; seen.push(...page.items); cursor = page.nextCursor; pages++;
   } while (cursor);
   assert.equal(pages, 3); assert.equal(seen.length, 56); assert.equal(seen[55].id, 'C56');
@@ -184,4 +184,86 @@ test('G7: a pending selection shows in the effective form and summary has no NaN
   k.s.receive('rlab.host.settings.ack', { requestId: k.writes().at(-1).id, declarationSha256: DIGEST, revision: 1, values: { groupBy: 'pickupDate', carClasses: { mode: 'selected', ids: TEN.slice(0, 6), withheld: 2 } }, personalKeys: ['carClasses'] });
   k.s.set('carClasses', { mode: 'selected', ids: TEN.slice(0, 5), keepWithheld: true });
   assert.deepEqual(k.views.at(-1).values.carClasses, { mode: 'selected', ids: TEN.slice(0, 5), withheld: 2 });
+});
+
+// Reader follow-up (order 06, December 21): a catalog reply must answer a pending request for the
+// declared catalog and its approved version, with text ids that match the catalog's id rule.
+const CATALOG_FILE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalogs', 'dynamic-list-catalogs-1.0.json'), 'utf8'));
+
+test('the SDK catalog table matches the approved catalog registry', () => {
+  assert.deepEqual(Object.keys(S.CATALOGS).sort(), Object.keys(CATALOG_FILE.catalogs).sort());
+  for (const [id, c] of Object.entries(CATALOG_FILE.catalogs)) {
+    assert.equal(S.CATALOGS[id].version, c.version, id);
+    assert.equal(S.CATALOGS[id].idPattern.source, c.idPattern, id);
+  }
+  const other = JSON.parse(JSON.stringify(declaration)); other.fields[1].catalog = 'com.example.other.catalog';
+  assert.throws(() => S.createCatalogReader({ declaration: other, declarationSha256: DIGEST, key: 'carClasses', send: () => null }), /settings\.catalog-unavailable/);
+});
+
+function pendingReader() {
+  const t = timers(); const sent = []; let n = 0;
+  const reader = S.createCatalogReader({ declaration, declarationSha256: DIGEST, key: 'carClasses', timers: t,
+    send: (type, payload) => { const id = '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4dbf' + String(++n).padStart(2, '0'); sent.push({ type, payload, id }); return id; } });
+  let settled = 0; let result = null;
+  const p = reader.load({ pageSize: 20 }).then(r => { settled++; result = r; }, () => { settled++; });
+  const req = sent.at(-1);
+  const valid = () => Object.assign(JSON.parse(JSON.stringify(replies.valid)), { requestId: req.id, declarationSha256: DIGEST });
+  return { reader, req, valid, p, state: () => ({ settled, result }) };
+}
+
+test('reader follow-up: version 9.0.0 and a numeric id are ignored, then the valid reply succeeds once', async () => {
+  const h = pendingReader();
+  const version = Object.assign(h.valid(), { catalogVersion: '9.0.0' });
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', version), false);
+  assert.equal(h.reader.pending(), 1);
+  const numeric = Object.assign(h.valid(), { items: [{ id: 17, label: 'C01' }] });
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', numeric), false);
+  assert.equal(h.reader.pending(), 1);
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', h.valid()), true);
+  assert.equal(h.reader.pending(), 0);
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', h.valid()), false, 'a second copy is not accepted');
+  await h.p;
+  assert.equal(h.state().settled, 1);
+  assert.equal(h.state().result.items.length, 20);
+  assert.equal(h.state().result.items[0].id, 'C01');
+});
+
+test('reader follow-up: every invalid reply in the shared fixture leaves the request pending', async () => {
+  const h = pendingReader();
+  for (const [name, c] of Object.entries(replies.invalid)) {
+    const reply = Object.assign(h.valid(), c.set || {});
+    if (c.remove) delete reply[c.remove];
+    assert.equal(h.reader.receive('rlab.host.settings.catalog', reply), false, name);
+    assert.equal(h.reader.pending(), 1, name);
+  }
+  // Page-side checks the stateless reference cannot make: another request id, more items than asked.
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', Object.assign(h.valid(), { requestId: '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4dbf99' })), false);
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', Object.assign(h.valid(), { items: catalog.slice(0, 21) })), false);
+  assert.equal(h.reader.receive('rlab.host.settings.refused', { requestId: h.req.id, code: 'settings.made-up', message: 'x.', nextStep: 'y.' }), false);
+  assert.equal(h.reader.receive('rlab.host.settings.refused', { requestId: h.req.id, code: 'settings.cursor-invalid', message: 'x.', nextStep: 'y.', tenant: 'org-b' }), false);
+  assert.equal(h.reader.receive('rlab.host.settings.ack', h.valid()), false, 'another message type');
+  assert.equal(h.reader.pending(), 1);
+  assert.equal(h.state().settled, 0);
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', h.valid()), true);
+  await h.p;
+  assert.equal(h.state().settled, 1);
+});
+
+test('reader follow-up: the controller ignores a refusal with an unknown code and a view with a numeric class id', () => {
+  const sent = []; let n = 0;
+  const s = S.createSettings({ declaration, declarationSha256: DIGEST, timers: timers(),
+    send: (type, payload) => { const id = '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4dcf' + String(++n).padStart(2, '0'); sent.push({ type, payload, id }); return id; } });
+  s.start();
+  s.receive('rlab.host.settings.hydrate', { declarationSha256: DIGEST, revision: 0, values: { groupBy: 'pickupDate', carClasses: { mode: 'selected', ids: [17], withheld: 0 } }, personalKeys: ['carClasses'] });
+  assert.equal(s.state(), 'loading', 'a numeric class id is not a view');
+  s.receive('rlab.host.settings.hydrate', { declarationSha256: DIGEST, revision: 0, values: { groupBy: 'pickupDate', carClasses: { mode: 'selected', ids: ['c01'], withheld: 0 } }, personalKeys: ['carClasses'] });
+  assert.equal(s.state(), 'loading', 'an id outside the catalog rule is not a view');
+  s.receive('rlab.host.settings.hydrate', { declarationSha256: DIGEST, revision: 0, values: { groupBy: 'pickupDate', carClasses: { mode: 'all' } }, personalKeys: [] });
+  assert.equal(s.state(), 'ready');
+  s.set('carClasses', { mode: 'selected', ids: TEN });
+  const save = sent.at(-1);
+  s.receive('rlab.host.settings.refused', { requestId: save.id, code: 'settings.made-up', message: 'x.', nextStep: 'y.' });
+  assert.equal(s.hasUnsaved(), true, 'unknown refusal code ignored; the save is still in flight');
+  s.receive('rlab.host.settings.ack', { requestId: save.id, declarationSha256: DIGEST, revision: 1, values: { groupBy: 'pickupDate', carClasses: { mode: 'selected', ids: TEN, withheld: 0 } }, personalKeys: ['carClasses'] });
+  assert.equal(s.hasUnsaved(), false);
 });
