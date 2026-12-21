@@ -205,22 +205,23 @@ Package checker, upload preflight and central review:
 
 | Code | Meaning | Next step |
 | --- | --- | --- |
-| RL020 | The declaration does not match the 1.0 schema, lacks a semantic `version` or boolean `required`, or contains text that is not valid Unicode | Correct the field named in path |
-| RL021 | More than 32 settings | Declare 32 or fewer |
+| RL020 | The declaration does not match the declaration schema (`page-settings-declaration-1.0.schema.json`, which covers 1.x), lacks a semantic `version` or boolean `required`, or contains text that is not valid Unicode | Correct the field named in path |
+| RL021 | More than 32 settings, or more than 4 dynamic lists | Declare 32 or fewer, and at most 4 dynamic lists |
 | RL022 | Duplicate key, option value or option label, or a retired key reused | Make each one unique; never reuse a retired key |
 | RL023 | A starting value the field does not allow | Use a value inside the field's rules |
-| RL024 | A required declaration of an unknown major version | Declare 1.x, or make it optional |
+| RL024 | A required declaration of an unknown major version, or a dynamic list declared under a version above the one the checker knows (1.1.0), required or not | Declare 1.x, or make it optional; declare 1.1.0 for a dynamic list |
 | RL025 | A required declaration on a host without the capability | Choose a host that advertises it, or make it optional |
 | RL026 | The starting values exceed 8,192 bytes | Store fewer or shorter choices |
 | RL027 | A dynamic list names a catalog that is not approved, or is declared under a contract version below 1.1.0 | Name an approved catalog and declare 1.1.0 or later |
 | RL028 | A required page uses a dynamic list catalog the host does not advertise | Choose a host that advertises the catalog, or make it optional |
 
-Host runtime (`rlab.host.settings.refused` and `.unavailable`):
-`settings.unavailable`, `settings.stale-revision`, `settings.invalid-value`,
-`settings.unknown-key`, `settings.too-large`, `settings.not-permitted`,
-`settings.session-mismatch`, `settings.malformed`, and for dynamic lists
-`settings.choice-unavailable`, `settings.cursor-invalid` and
-`settings.catalog-unavailable`. Each carries a
+Host runtime: `rlab.host.settings.unavailable` carries only
+`settings.unavailable`. `rlab.host.settings.refused` carries one of
+`settings.stale-revision`, `settings.invalid-value`, `settings.unknown-key`,
+`settings.too-large`, `settings.not-permitted`, `settings.session-mismatch`,
+`settings.malformed`, and for dynamic lists `settings.choice-unavailable`,
+`settings.cursor-invalid` and `settings.catalog-unavailable`. A page ignores
+a refusal with any other code. Each carries a
 plain-language message and next step; the reference text is in
 `tools/page_settings.py` (`RUNTIME`).
 
@@ -317,27 +318,31 @@ classes the viewer cannot see at this location.
 
 | Type | From | Payload |
 | --- | --- | --- |
-| `rlab.page.settings.catalog` | page | `declarationSha256`, `key`, optional `search` (plain text, at most 40 characters), optional `cursor` (opaque, from the previous answer), optional `pageSize` (1 to 100, default 50) |
-| `rlab.host.settings.catalog` | host | `requestId`, `declarationSha256`, `key`, `catalog` (the declared catalog identifier), `catalogVersion` (the approved version of that catalog), `items` (at most the requested `pageSize`, never more than 100, `{id, label}`), `nextCursor` (opaque or `null`), `total` |
+| `rlab.page.settings.catalog` | page | `declarationSha256`, `key`, optional `search` (text of at most 40 Unicode code points, without control characters U+0000 to U+001F, `<` or `>`), optional `cursor` (opaque, from the previous answer: 1 to 512 characters from `A-Z a-z 0-9 _ . -`), optional `pageSize` (a whole number from 1 to 100, default 50) |
+| `rlab.host.settings.catalog` | host | `requestId`, `declarationSha256`, `key`, `catalog` (the declared catalog identifier), `catalogVersion` (the approved version of that catalog), `items` (at most the requested `pageSize`, never more than 100; each `{id, label}`, `id` text matching the catalog's `idPattern`, unique in the reply, `label` text of 1 to 80 Unicode code points without control characters U+0000 to U+001F, `<` or `>`), `nextCursor` (`null`, or 1 to 512 characters from `A-Z a-z 0-9 _ . -`), `total` (a whole number, at least the number of items) |
 
 A page accepts a catalog reply only when it answers a request the page sent
 and still waits for (`requestId`), for the same declaration and key, names the
 declared `catalog` and its approved `catalogVersion`, and every item has a
-text `id` that matches the catalog's `idPattern` and a text `label`. Any other
+text `id` that matches the catalog's `idPattern` and a `label` within the
+limits above. Any other
 reply is ignored and the request keeps waiting until a valid reply, a
 refusal with a known code, or its timeout. A refusal with an unknown code is
 ignored the same way.
 
 The page never sends a lookup the host would refuse: `pageSize` is a whole
 number from 1 to 100, `search` is text without control characters, `<` or
-`>` (longer text is cut to 40 characters), and `cursor` is exactly a cursor
-the host returned. A reply never holds more than 100 items, whatever page
+`>` (longer text is cut to 40 code points), and `cursor` has the cursor shape
+above, as the host returned it. A page accepts at most
+`min(pageSize, 100)` items in a reply: never more than 100, whatever page
 size was asked for.
 
 `total` counts the matching items the viewer may see. The host binds each
 cursor to the session, declaration, key, viewer and search; a cursor from any
-other context is refused with `settings.cursor-invalid`. A lookup is a read:
-it writes nothing and grants nothing. A page that adds a tenant, site,
+other context is refused with `settings.cursor-invalid`. A lookup whose
+fields break the shapes in the table above, including a cursor with other
+characters or longer than 512, is refused with `settings.malformed`. A
+lookup is a read: it writes nothing and grants nothing. A page that adds a tenant, site,
 member, URL, query or resolver to the payload is refused
 (`settings.malformed`).
 
@@ -348,9 +353,12 @@ Cursor key rules for hosts:
 - It is at least 32 bytes (256 bits) of random data, and it is rotated at
   least with every deployment. A rotation makes earlier cursors fail with
   `settings.cursor-invalid`; the page starts the lookup again.
-- A malformed cursor of any kind is refused with `settings.cursor-invalid`,
-  never with an unhandled error. Each position has exactly one valid
-  spelling.
+- A cursor with the right shape that the host cannot decode, that names a
+  position in another spelling, or whose signature does not match is
+  refused with `settings.cursor-invalid`, never with an unhandled error.
+  Each position has exactly one valid spelling. A cursor with the wrong
+  shape (other characters, empty or longer than 512) is refused earlier,
+  with `settings.malformed`.
 
 The reference implementation (`tools/page_settings.py`, `catalog_page`)
 refuses a key shorter than 32 bytes as a host configuration error.

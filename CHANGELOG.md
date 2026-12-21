@@ -41,6 +41,12 @@
   whole number from 1 to 100, search text with control characters or `< >`,
   and a malformed cursor; it never accepts more than 100 items. Shared
   fixture `catalog-requests.json` drives the Node and Python tests.
+- Contract wording: section 6 now lists the 4-dynamic-list limit (RL021),
+  the unknown-minor refusal (RL024) and which message carries which runtime
+  code. Section 8.4 states every lookup and reply limit as the code applies
+  it, and separates a cursor of the wrong shape (`settings.malformed`) from
+  one that fails to decode or verify (`settings.cursor-invalid`). The SDK
+  counts label length in code points, like the reference.
 
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 

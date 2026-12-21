@@ -651,6 +651,22 @@
         "total": 101
       },
       "code": "settings.malformed"
+    },
+    "label-81-code-points": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+          }
+        ]
+      },
+      "code": "settings.malformed"
     }
+  },
+  "validLabels": {
+    "about": "Labels at the limit, counted in Unicode code points (80 emoji are 160 UTF-16 units). Page and reference both accept them.",
+    "eighty-code-points": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "one-code-point": "C"
   }
 }

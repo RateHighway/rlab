@@ -626,7 +626,7 @@
           p.items.length > Math.min(w.pageSize, 100) || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
           !(p.nextCursor === null || (typeof p.nextCursor === 'string' && /^[A-Za-z0-9_.-]{1,512}$/.test(p.nextCursor))) ||
           !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && typeof i.label === 'string' &&
-                         i.label.length >= 1 && i.label.length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||
+                         Array.from(i.label).length >= 1 && Array.from(i.label).length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||
           new Set(p.items.map(i => i.id)).size !== p.items.length) return false;
       waiting.delete(p.requestId); timers.clear(w.timer);
       w.resolve({ items: clone(p.items), nextCursor: p.nextCursor, total: p.total });

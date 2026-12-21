@@ -597,7 +597,7 @@
         },
         {
           "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
-          "sha256": "5ab97bcd6f35e33fec237e022fbdb5feccfcc2daf4a89559878c1a4010288341"
+          "sha256": "a748073d8ce8fe6a54ca3337a51fed8ee0d9b2e89b19a4f44830a14ead297124"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
@@ -609,7 +609,7 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-replies.json",
-          "sha256": "5df19844f090d6e6cd035b2b12ca6e7e62e5c30dba5002cb3d8d50654beff0b3"
+          "sha256": "577f44883153bceb72147149dc16063d40aa8ebc6e6561a900b87b83bfc0b9b5"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-requests.json",
@@ -777,7 +777,7 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "69f5e309e9ca5344769cd0d4d03cc2348c59d49dabacac21554897927e9ef58c"
+          "sha256": "6813dd0fe50d0432e6f00b5b6ddde4a95835b59533f3e149763991d099bc8691"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
@@ -785,7 +785,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
-          "sha256": "f9b7f2ceefcaf168d4b2fc8ad7dd3b32ef68c72ae6abf651bd4cf4fdd3abe027"
+          "sha256": "a57f6b51ab24a086c8fba88bed293eeca37d921d5326ae6fc57520e37a59348c"
         },
         {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
@@ -793,7 +793,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
-          "sha256": "3c738208d5a555cd59dd32c070acdf7e8c384096ab9bb9aebdcb75a8e2036444"
+          "sha256": "2233d9d958e889ccbc93acf1148ed3c006494b885a38a208c6ef6dca4c43e898"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",

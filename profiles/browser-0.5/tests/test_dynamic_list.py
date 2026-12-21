@@ -405,6 +405,13 @@ class Messages(unittest.TestCase):
                     declarationSha256=ps.digest(GRID))
         self.assertEqual(ps.check_host_message(message('rlab.host.settings.catalog', 3, base, 2), GRID,
                                                self.session), 'rlab.host.settings.catalog')
+        for name, label in replies['validLabels'].items():
+            if name == 'about':
+                continue
+            with self.subTest(valid_label=name):
+                ok = dict(base, items=[{'id': 'C01', 'label': label}])
+                self.assertEqual(ps.check_host_message(message('rlab.host.settings.catalog', 3, ok, 2), GRID,
+                                                       self.session), 'rlab.host.settings.catalog')
         self.assertIn('catalog-version-changed', replies['invalid'])
         self.assertIn('id-number', replies['invalid'])
         for name, case in replies['invalid'].items():

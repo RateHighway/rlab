@@ -310,3 +310,17 @@ test('reader refuses a reply with more than 100 items even for the largest page 
   assert.equal(reader.receive('rlab.host.settings.catalog', hundred), true);
   assert.equal((await p).items.length, 100);
 });
+
+// Contract wording pass: a label is 1 to 80 Unicode code points on the page, as in the reference.
+test('reader counts label length in code points, like the reference', async () => {
+  for (const [name, label] of Object.entries(replies.validLabels)) {
+    if (name === 'about') continue;
+    const h = pendingReader();
+    assert.equal(h.reader.receive('rlab.host.settings.catalog', Object.assign(h.valid(), { items: [{ id: 'C01', label }] })), true, name);
+    await h.p;
+  }
+  const h = pendingReader();
+  const c = replies.invalid['label-81-code-points'];
+  assert.equal(h.reader.receive('rlab.host.settings.catalog', Object.assign(h.valid(), c.set)), false);
+  assert.equal(h.reader.pending(), 1);
+});
