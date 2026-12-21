@@ -41,9 +41,23 @@
     },
     "unknown-major-required.declaration.json": {
       "any": "RL024"
+    },
+    "unknown-minor.declaration.json": {
+      "any": "RL024"
     }
   },
   "hostAdvertisements": {
     "host-advertisement.unapproved-catalog.json": "RL007"
+  },
+  "publishedChecker04": {
+    "about": "The published RLAB-PAGE-0.4 checker refuses every 0.5 page with a dynamic list, with or without a host document, before it reads pageSettings.",
+    "code": "RL002",
+    "path": "$.$schema"
+  },
+  "bindingVersion": {
+    "about": "contractVersion that central review binds (page_settings.binding_version). A dynamic list above 1.1.0 is refused (RL024) and never bound.",
+    "version-1.0.declaration.json": null,
+    "utilization-grid.declaration.json": "1.1.0",
+    "unknown-minor-static-only.declaration.json": "1.1.0"
   }
 }

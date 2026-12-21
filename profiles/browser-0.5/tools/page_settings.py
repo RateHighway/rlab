@@ -40,6 +40,7 @@ MAX_SELECTED = 100
 MAX_ID_LENGTH = 40
 MAX_PAGE_SIZE = 100
 MAX_SEARCH = 40
+MIN_CURSOR_SECRET = 32               # bytes; contract section 8.4
 MAX_CURSOR = 512
 ID_SHAPE = re.compile(r'[\x21-\x7e]{1,40}')   # printable ASCII, no space; each catalog narrows it
 SUPPORTED_MAJOR = 1
@@ -79,7 +80,7 @@ NEXT_STEPS = {
     'RL021': 'Declare 32 settings or fewer. Combine or remove display choices the page does not need.',
     'RL022': 'Give every setting, option value and option label its own unique text. Never reuse a retired key.',
     'RL023': 'Set "initial" to a value the field allows: inside the bounds, one of the options, or a list of unique options.',
-    'RL024': 'Declare version 1.x.y of com.ratehighway.rlab.page-settings, or make the declaration optional with "required": false.',
+    'RL024': 'Declare version 1.x.y of com.ratehighway.rlab.page-settings, or make the declaration optional with "required": false. A page with a dynamic list must declare a version this checker knows (1.1.0).',
     'RL025': 'Choose a host that advertises com.ratehighway.rlab.page-settings 1.x, or set "required": false so the page works with visit-only settings.',
     'RL026': 'Store fewer or shorter choices. The saved choices for one viewer on one page must fit in 8,192 bytes of JSON.',
     'RL027': 'Name an approved catalog from catalogs/dynamic-list-catalogs-1.0.json and declare page-settings version 1.1.0 or later.',
@@ -307,7 +308,8 @@ def dynamic_value_ok(field, value, effective=False):
         return False
     if effective and len(ids) + value['withheld'] > field['maxItems']:
         return False
-    return len(set(ids)) == len(ids) and all(_id_ok(field, x) for x in ids)
+    # Every id must be text before the duplicate check: set() would raise on a list or object.
+    return all(_id_ok(field, x) for x in ids) and len(set(ids)) == len(ids)
 
 
 def dynamic_fields(declaration):
@@ -346,6 +348,10 @@ def check_declaration(declaration):
     if dynamic and version_tuple(v) < DYNAMIC_VERSION:
         fail('RL027', PATH + '.version', 'The page declares a dynamic list, which needs page-settings version '
              '1.1.0 or later. It declares ' + v + '.')
+    if dynamic and version_tuple(v) > version_tuple(KNOWN_VERSION):
+        fail('RL024', PATH + '.version', 'The page declares a dynamic list under page-settings version ' + v
+             + '. This checker knows dynamic lists only up to version ' + KNOWN_VERSION
+             + ', so it cannot admit the page. Declare version ' + KNOWN_VERSION + '.')
     if len(dynamic) > MAX_DYNAMIC_FIELDS:
         fail('RL021', PATH + '.fields', 'The page declares ' + str(len(dynamic)) + ' dynamic lists. The limit is '
              + str(MAX_DYNAMIC_FIELDS) + '.')
@@ -475,6 +481,22 @@ def check_advertisement(advertisement):
              'The host capability document has a pageSettings value that does not match '
              'page-settings-host-1.0.schema.json (' + e.message.rstrip('.') + ').',
              'Correct pageSettings in the host capability document, or remove it to mean unavailable.')
+
+
+def binding_version(declaration):
+    """The contractVersion central review binds for an admitted declaration.
+
+    1.0.0 for a declaration below 1.1.0, an unknown major or anything that is not a declaration (so a
+    1.0 binding and its digest never change); otherwise the declared version, clamped to KNOWN_VERSION
+    so no binding names a version this checker does not know. A dynamic list above KNOWN_VERSION never
+    reaches here: check_declaration refuses it with RL024."""
+    v = declaration.get('version') if isinstance(declaration, dict) else None
+    if not isinstance(v, str) or not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', v):
+        return CONTRACT_VERSION
+    t = version_tuple(v)
+    if t[0] != SUPPORTED_MAJOR or t < DYNAMIC_VERSION:
+        return CONTRACT_VERSION
+    return v if t <= version_tuple(KNOWN_VERSION) else KNOWN_VERSION
 
 
 def admission_binding(declaration_digest, page_id, page_version, package_sha256, source_sha256, placement,
@@ -689,13 +711,17 @@ def merge_dynamic(field, saved, patch, visible):
     return {'mode': 'selected', 'ids': ids}
 
 
-def effective_dynamic(stored, visible):
+def effective_dynamic(stored, visible, inherited=False):
     """What the host returns for a stored dynamicList value: visible ids in saved order plus a count of
-    withheld ones. Absence and revocation look the same to the page; the host may distinguish them."""
+    withheld ones. Absence and revocation look the same to the page; the host may distinguish them.
+
+    inherited=True for a value the viewer did not save (a publisher default or the declared initial
+    value): withheld is then always 0, so the page never learns how many default items the viewer
+    may not see. Only the viewer's own saved ids are counted."""
     if stored is None or stored.get('mode') == 'all':
         return {'mode': 'all'}
     shown = [i for i in stored['ids'] if i in visible]
-    return {'mode': 'selected', 'ids': shown, 'withheld': len(stored['ids']) - len(shown)}
+    return {'mode': 'selected', 'ids': shown, 'withheld': 0 if inherited else len(stored['ids']) - len(shown)}
 
 
 def _cursor_mac(secret, context, offset):
@@ -711,16 +737,28 @@ def catalog_page(items, context, secret, search='', cursor=None, page_size=50):
     'search'} (the viewer is the host's opaque membership reference, never sent to the page). A cursor
     from another session, declaration, key, viewer or search is refused (settings.cursor-invalid).
     Returns (page_items, next_cursor, total) where total counts matches the viewer may see.
+
+    `secret` is the host's cursor key: host-side only, never in page code or a package, at least
+    MIN_CURSOR_SECRET bytes, rotated at least per deployment (contract section 8.4). A shorter key is a
+    host configuration error (ValueError), not a page error. Cursors are not bound to the catalog
+    version or a time: if the catalog changes while a viewer browses, a later page can skip or repeat
+    an item, but every page is filtered again to current access, so a cursor never widens access.
     """
+    if not isinstance(secret, (bytes, bytearray)) or len(secret) < MIN_CURSOR_SECRET:
+        raise ValueError('The cursor secret must be at least %d bytes.' % MIN_CURSOR_SECRET)
     context = dict(context, search=search)
     offset = 0
     if cursor is not None:
         try:
             raw, mac = cursor.split('.', 1)
-            offset = int(base64.urlsafe_b64decode(raw + '=' * (-len(raw) % 4)).decode('ascii'))
-        except (ValueError, UnicodeError):
+            text = base64.urlsafe_b64decode(raw + '=' * (-len(raw) % 4)).decode('ascii')
+            if not re.fullmatch(r'0|[1-9][0-9]{0,8}', text):   # one canonical spelling per offset
+                raise ValueError(text)
+            offset = int(text)
+            valid = hmac.compare_digest(mac, _cursor_mac(secret, context, offset))
+        except (ValueError, UnicodeError, TypeError):
             fail('settings.cursor-invalid', 'message.payload.cursor', RUNTIME['settings.cursor-invalid'][0])
-        if offset < 0 or not hmac.compare_digest(mac, _cursor_mac(secret, context, offset)):
+        if not valid:
             fail('settings.cursor-invalid', 'message.payload.cursor', RUNTIME['settings.cursor-invalid'][0])
     needle = search.casefold()
     matches = [i for i in items if needle in i['id'].casefold() or needle in i['label'].casefold()]
@@ -782,7 +820,8 @@ def effective(state, declaration, visible=None):
         else:
             out[key] = field['initial']
         if field['type'] == 'dynamicList':
-            out[key] = effective_dynamic(out[key], (visible or {}).get(key, set()))
+            out[key] = effective_dynamic(out[key], (visible or {}).get(key, set()),
+                                         inherited=key not in state['personal'])
     return out
 
 

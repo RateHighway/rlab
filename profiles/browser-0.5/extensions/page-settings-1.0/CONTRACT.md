@@ -256,7 +256,11 @@ what a viewer may see.
 
 ### 8.2 Declaration
 
-Allowed only when the declaration's `version` is `1.1.0` or later (RL027).
+Allowed only when the declaration's `version` is `1.1.0` or later (RL027)
+and no higher than the version the checker knows, `1.1.0` today. A page with
+a dynamic list under a later minor version, such as `1.2.0`, is refused with
+RL024 whether or not it is required: its dynamic list may follow rules this
+checker cannot check.
 
 ```json
 {"key": "carClasses", "label": "Car classes", "type": "dynamicList",
@@ -299,6 +303,16 @@ host may record whether an id is absent or revoked; the page sees only the
 `withheld` count. The 8,192-byte stored record and 65,536-byte effective view
 limits of section 2 apply unchanged.
 
+`withheld` counts only the viewer's own saved ids. A value the viewer did not
+save (a publisher default or the declared `initial` value) is returned with
+`"withheld": 0`, so the page never learns how many default items the viewer
+may not see. A `keepWithheld` save keeps only the viewer's own saved ids.
+
+When the effective value shows `withheld` greater than 0, page code that
+edits the list should save with `keepWithheld: true`, unless the viewer
+explicitly chose to replace the whole list. Otherwise the edit deletes the
+classes the viewer cannot see at this location.
+
 ### 8.4 Catalog lookup
 
 | Type | From | Payload |
@@ -312,6 +326,25 @@ other context is refused with `settings.cursor-invalid`. A lookup is a read:
 it writes nothing and grants nothing. A page that adds a tenant, site,
 member, URL, query or resolver to the payload is refused
 (`settings.malformed`).
+
+Cursor key rules for hosts:
+
+- The key that signs cursors stays on the host. It is never in page code, a
+  page package, a message or a log.
+- It is at least 32 bytes (256 bits) of random data, and it is rotated at
+  least with every deployment. A rotation makes earlier cursors fail with
+  `settings.cursor-invalid`; the page starts the lookup again.
+- A malformed cursor of any kind is refused with `settings.cursor-invalid`,
+  never with an unhandled error. Each position has exactly one valid
+  spelling.
+
+The reference implementation (`tools/page_settings.py`, `catalog_page`)
+refuses a key shorter than 32 bytes as a host configuration error.
+
+A cursor is not bound to the catalog version or to a time. If the catalog
+changes while a viewer is paging, a later answer can skip or repeat an item.
+Every answer is filtered again to the viewer's current access, so a cursor
+can never show an item the viewer may not see.
 
 ### 8.5 Negotiation
 
@@ -333,8 +366,12 @@ with `status: "supported"` and naming the catalog under `dynamicLists`:
 | Any | `dynamicLists` with an unapproved catalog, or on a 1.0 advertisement | RL007 |
 | 0.5 page with a dynamic list | 0.4 checker or host | Refused before display, as in section 3 |
 
-A 1.0 declaration keeps its 1.0 binding: central review binds a 1.1 page with
-`contractVersion` set to its own version.
+A 1.0 declaration keeps its 1.0 binding (`contractVersion` `1.0.0`, digest
+unchanged). Central review binds a 1.1 page with `contractVersion` set to its
+own version. No binding names a version the checker does not know: a page
+without a dynamic list under a later minor version is bound as `1.1.0`, and
+a page with one is refused (RL024). The reference is `binding_version()` in
+`tools/page_settings.py`.
 
 ### 8.6 Offline checks and online authorization
 

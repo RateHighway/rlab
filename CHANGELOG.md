@@ -22,6 +22,14 @@
   value forms. Synthetic fixtures with 56 invented classes and tests.
 - 1.0 declarations, their digests and bindings are unchanged. No host
   advertises dynamic lists.
+- After independent review: a non-text id is refused with
+  `settings.invalid-value` on every path; a dynamic list under a minor
+  version above 1.1.0 is refused (RL024) and no binding names an unknown
+  version (`binding_version`); cursor keys are host-side, at least 32 bytes
+  and rotated per deployment; publisher defaults report `withheld: 0`; the
+  SDK no longer reports a false conflict for an identical concurrent
+  selection; the guide tells builders to save with `keepWithheld: true`
+  when classes are withheld.
 
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 

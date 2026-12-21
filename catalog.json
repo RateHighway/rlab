@@ -531,7 +531,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "f72ded7b66e8705b58c0ec3a4e75739ded8baeb324508155d0815e3d98e353c2"
+          "sha256": "1efc9c5a7dbd4a1c0271a770f155d03003767449e165e8c1c7d2b3b0a174abab"
         }
       ],
       "files": [
@@ -597,7 +597,7 @@
         },
         {
           "path": "profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md",
-          "sha256": "a056fc0f628e05775e8f4dbe4ab37f3bc9f35c7c5798f33d684d1388024a19f9"
+          "sha256": "200a46cddcc6fc30aaa86f48e29a6e5176b0c3582fbe1f5f6c782e1db96274b1"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/duplicate.declaration.json",
@@ -609,7 +609,7 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/expected.json",
-          "sha256": "abaeb124c61d802861ffaa7d0c84be31fdaeecce8edddd2bb850961d926ca464"
+          "sha256": "8174a1b593f93a11ab75384dc55b8f235904505c69f284192e86ff969c817fd7"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/five-lists.declaration.json",
@@ -656,6 +656,14 @@
           "sha256": "0619dc056a2c4ba50dcf151fe3db2d4f45b5a7e5171b7d7f0bb29eae5a92e039"
         },
         {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/unknown-minor-static-only.declaration.json",
+          "sha256": "0b2b5dc074daf9ee29d403b627ccd501eef209ff3067cfdbba04d52cd4537d6a"
+        },
+        {
+          "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/unknown-minor.declaration.json",
+          "sha256": "45af8bc4275ef3d628fa420151353e007fc1787bb9d573799efb8f2d9796d791"
+        },
+        {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/utilization-grid-required.declaration.json",
           "sha256": "6eb066b528fce55984471ff725405fd33cc2ff099aa16d6590ba478945b1ac4e"
         },
@@ -665,7 +673,7 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/values.json",
-          "sha256": "00999f16e0c59a45761fc92089094b5e2eb47de4b5d0fcce06b338b4d36f4b2f"
+          "sha256": "6ef23e94860fbaa9661f1db6658bbfed3e8dfedc77e5916d302328bd3e8c380f"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/version-1.0.declaration.json",
@@ -761,7 +769,7 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "5aacdbf6cc110266b18cba0750526c5418ae36ccac393d5f93c39d636f2ca9b3"
+          "sha256": "9830894afa09ca1277713bbeb62be45cd584938bde7a999e5ec163a6fb2ab685"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
@@ -769,7 +777,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
-          "sha256": "06c8b3d687f3b0220b1e1500c4ccd4b90bcb85dd0fc42b094d52c27d2fd69e20"
+          "sha256": "1f153386281d40f0967b985a1fddde5d31da1f0575fe374cc70995cf66855c72"
         },
         {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
@@ -777,7 +785,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
-          "sha256": "a75effcaaa4d38fd9fdf45a3478db381f07a8c72e8fbdec1cb92ca8a6f45a629"
+          "sha256": "d33aed436e2b5b3d0a61411a96e41ea692fcf6832e0ab80ffe71791a384f48b9"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",
@@ -789,7 +797,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "f72ded7b66e8705b58c0ec3a4e75739ded8baeb324508155d0815e3d98e353c2"
+          "sha256": "1efc9c5a7dbd4a1c0271a770f155d03003767449e165e8c1c7d2b3b0a174abab"
         },
         {
           "path": "profiles/browser-0.5/tools/rlab.py",

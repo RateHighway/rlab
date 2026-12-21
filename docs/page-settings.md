@@ -68,11 +68,12 @@ Try it with the synthetic list of 56 invented classes, C01 through C56, in [`cat
 2. **Open it on another device.** The same ten classes appear in the same order. The utilization figures are fresh. Only the choice was saved.
 3. **A second viewer** on the same page still sees all available classes until they choose their own.
 4. **Fewer classes here.** If two of the ten are not available at another location, the page says “8 of your 10 classes are available here.” The two are not deleted. They come back when they are available again.
+   **Keep them when the viewer edits here.** When the saved value shows a `withheld` count above 0, save the edited list with `keepWithheld: true`, for example `selection.value(ids, true)`. The host then keeps the classes the viewer cannot see at this location. Save without it only when the viewer chooses to replace the whole list.
 5. **Start over.** “Use publisher default” for Car classes, or “Use publisher defaults for this page”, removes the personal choice.
 
 A save that includes a class the viewer can no longer see is refused as a whole, with nothing changed. Load the list again and choose from what it shows.
 
-> Build the Utilization Grid with a Car classes control from page settings 1.1.0 section 8 and synthetic classes C01 through C56. Check the target host first. Only if it advertises page settings 1.1.0 as supported and lists `com.ratehighway.utilization4.car-classes` under `dynamicLists`, declare the `dynamicList` field and use `createCatalogReader` and `selection` from the helper. Otherwise build a visit-only page, say so on the page, and keep this worksheet in the source for the upgrade.
+> Build the Utilization Grid with a Car classes control from page settings 1.1.0 section 8 and synthetic classes C01 through C56. Check the target host first. Only if it advertises page settings 1.1.0 as supported and lists `com.ratehighway.utilization4.car-classes` under `dynamicLists`, declare the `dynamicList` field and use `createCatalogReader` and `selection` from the helper. When the saved value shows a `withheld` count above 0, save edits with `keepWithheld: true` so classes not available at this location are kept. Otherwise build a visit-only page, say so on the page, and keep this worksheet in the source for the upgrade.
 
 ## Check the result before release
 

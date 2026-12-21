@@ -237,12 +237,28 @@
     const stats = { reads: 0, writes: 0, retries: 0 }; // counts only, never values
 
     const personal = k => !!server && server.personalKeys.includes(k);
+    const isDynamic = k => !!fields.get(k) && fields.get(k).type === 'dynamicList';
+    // A dynamic value in the effective (view) form. A pending edit is in the saved form; its withheld
+    // count is 0 unless it keeps the viewer's withheld ids, which the current view already counts.
+    function asView(k, v, now) {
+      if (!isDynamic(k) || !isObj(v) || v.mode !== 'selected') return clone(v);
+      const kept = v.keepWithheld && isObj(now) && now.mode === 'selected' && Number.isSafeInteger(now.withheld) ? now.withheld : 0;
+      return { mode: 'selected', ids: v.ids.slice(), withheld: kept };
+    }
+    // Is the saved view already what this edit asks for? Compare mode and ids only. An edit that
+    // replaces the list is not already applied while the view still withholds saved ids; an edit that
+    // keeps them cannot be shown to match either, because the page cannot see what was kept.
+    function sameDynamic(view, edit) {
+      if (!isObj(view) || !isObj(edit) || view.mode !== edit.mode) return false;
+      if (view.mode === 'all') return true;
+      return same(view.ids, edit.ids) && !(view.withheld > 0);
+    }
     function effective() {
       if (state === 'visit-only') return { values: clone(local), personalKeys: [] };
       if (!server) return { values: initialValues(decl), personalKeys: [] };
       const values = clone(server.values); const keys = new Set(server.personalKeys);
       // An unset shows the key as following the default; its value arrives with the acknowledgement.
-      const overlay = (k, e) => { if (e.op === 'set') { values[k] = clone(e.value); keys.add(k); } else keys.delete(k); };
+      const overlay = (k, e) => { if (e.op === 'set') { values[k] = asView(k, e.value, values[k]); keys.add(k); } else keys.delete(k); };
       if (inflight) { if (inflight.reset) keys.clear(); for (const [k, e] of inflight.keys) overlay(k, e); }
       if (pendingReset) keys.clear();
       for (const [k, e] of pending) overlay(k, e);
@@ -372,7 +388,9 @@
       for (const [k, e] of mine) {
         const nowValue = next.values[k]; const nowPersonal = next.personalKeys.includes(k);
         const untouched = same(nowValue, e.base.value) && nowPersonal === e.base.personal;
-        const already = e.op === 'set' ? (nowPersonal && same(nowValue, e.value)) : !nowPersonal;
+        const already = e.op === 'set'
+          ? (nowPersonal && (isDynamic(k) ? sameDynamic(nowValue, e.value) : same(nowValue, e.value)))
+          : !nowPersonal;
         if (already) continue;
         if (untouched) pending.set(k, { ...e, base: { value: clone(nowValue), personal: nowPersonal } });
         else conflicts.set(k, { mine: e, saved: clone(nowValue), savedPersonal: nowPersonal });
@@ -604,9 +622,10 @@
     // From an effective value: what to tell the viewer about availability.
     summary(view) {
       if (!isObj(view) || view.mode === 'all') return { mode: 'all', text: DYNAMIC_COPY.allAvailable };
-      const saved = view.ids.length + view.withheld;
-      if (!view.withheld) return { mode: 'selected', shown: view.ids.length, saved, text: '' };
-      if (!view.ids.length) return { mode: 'selected', shown: 0, saved, text: DYNAMIC_COPY.noneAvailable };
+      const withheld = Number.isSafeInteger(view.withheld) && view.withheld > 0 ? view.withheld : 0;
+      const saved = view.ids.length + withheld;
+      if (!withheld) return { mode: 'selected', shown: view.ids.length, saved, text: '' };
+      if (!view.ids.length) return { mode: 'selected', shown: 0, saved, text: DYNAMIC_COPY.noneAvailable };  // withheld > 0 here
       return { mode: 'selected', shown: view.ids.length, saved, text: DYNAMIC_COPY.someAvailable(view.ids.length, saved) };
     }
   });

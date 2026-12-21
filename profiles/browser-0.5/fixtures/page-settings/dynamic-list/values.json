@@ -313,6 +313,56 @@
     },
     "list-not-object": [
       "C01"
-    ]
+    ],
+    "id-is-list": {
+      "mode": "selected",
+      "ids": [
+        [
+          "C01"
+        ]
+      ]
+    },
+    "id-is-object": {
+      "mode": "selected",
+      "ids": [
+        {
+          "id": "C01"
+        }
+      ]
+    }
+  },
+  "invalidEffective": {
+    "about": "Effective (hydrate and acknowledgement) values the page must refuse with settings.invalid-value.",
+    "id-is-list": {
+      "mode": "selected",
+      "ids": [
+        [
+          "C01"
+        ]
+      ],
+      "withheld": 0
+    },
+    "id-is-object": {
+      "mode": "selected",
+      "ids": [
+        {
+          "id": "C01"
+        }
+      ],
+      "withheld": 1
+    },
+    "withheld-not-integer": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ],
+      "withheld": true
+    },
+    "saved-form": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ]
+    }
   }
 }

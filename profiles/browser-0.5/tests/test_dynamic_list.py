@@ -160,6 +160,22 @@ class Values(unittest.TestCase):
                 with self.assertRaises(ps.SettingsInvalid) as c:
                     ps.check_values(GRID, {'carClasses': value})
                 self.assertEqual(c.exception.code, 'settings.invalid-value')
+        for name, value in values['invalidEffective'].items():
+            if name == 'about':
+                continue
+            with self.subTest(invalid_effective=name):
+                with self.assertRaises(ps.SettingsInvalid) as c:
+                    ps.check_values(GRID, {'carClasses': value}, effective=True)
+                self.assertEqual(c.exception.code, 'settings.invalid-value')
+
+    def test_non_text_ids_are_refused_not_crashed(self):
+        """Review finding 1: a list or object id is refused with the stable code on every path."""
+        values = fx('values.json')
+        for name in ('id-is-list', 'id-is-object'):
+            self.assertIn(name, values['invalid'])
+            self.assertIn(name, values['invalidEffective'])
+            self.assertFalse(ps.dynamic_value_ok(FIELD, values['invalid'][name]))
+            self.assertFalse(ps.dynamic_value_ok(FIELD, values['invalidEffective'][name], effective=True))
 
     def test_effective_form_is_distinct_from_saved_form(self):
         shown = {'mode': 'selected', 'ids': TEN[:8], 'withheld': 2}
@@ -388,6 +404,74 @@ class Messages(unittest.TestCase):
             self.assertTrue(text.endswith('.') and step.endswith('.'))
 
 
+class ReviewFixes(unittest.TestCase):
+    """Independent review of order 06, findings 1, 3, 4 and 6."""
+
+    def test_set_and_hydrate_messages_refuse_non_text_ids(self):
+        session = {'sessionId': SESSION, 'lastSequence': 2, 'declarationSha256': ps.digest(GRID)}
+        for ids in ([['C01']], [{'id': 'C01'}], ['C01', ['C01']]):
+            with self.subTest(ids=ids):
+                with self.assertRaises(ps.SettingsInvalid) as c:   # page -> host save
+                    ps.check_page_message(message('rlab.page.settings.set', 3, {
+                        'declarationSha256': ps.digest(GRID), 'baseRevision': 1,
+                        'values': {'carClasses': {'mode': 'selected', 'ids': ids}}}), GRID, session)
+                self.assertEqual(c.exception.code, 'settings.invalid-value')
+                with self.assertRaises(ps.SettingsInvalid) as c:   # host -> page hydrate (effective form)
+                    ps.check_host_message(message('rlab.host.settings.hydrate', 3, {
+                        'declarationSha256': ps.digest(GRID), 'revision': 1,
+                        'values': {'groupBy': 'pickupDate', 'carClasses': {'mode': 'selected', 'ids': ids,
+                                                                           'withheld': 0}},
+                        'personalKeys': ['carClasses']}), GRID, session)
+                self.assertEqual(c.exception.code, 'settings.invalid-value')
+
+    def test_unknown_minor_with_a_dynamic_list_is_refused_and_never_bound(self):
+        with self.assertRaises(ps.SettingsInvalid) as c:
+            ps.check_declaration(fx('unknown-minor.declaration.json'))
+        self.assertEqual(c.exception.code, 'RL024')
+        self.assertIn('1.1.0', c.exception.next_step)
+        self.assertEqual(ps.KNOWN_VERSION, '1.1.0')
+        static = fx('unknown-minor-static-only.declaration.json')
+        self.assertIsNotNone(ps.check_declaration(static))
+        want = fx('expected.json')['bindingVersion']
+        for name, version in want.items():
+            if name == 'about':
+                continue
+            with self.subTest(fixture=name):
+                self.assertEqual(ps.binding_version(fx(name)), version or ps.CONTRACT_VERSION)
+        for declaration in (None, {}, {'version': '2.0.0'}, {'version': '1.0.9'}, {'version': '1.1'},
+                            {'version': '1.9.0', 'fields': []}):
+            with self.subTest(declaration=declaration):
+                self.assertIn(ps.binding_version(declaration), (ps.CONTRACT_VERSION, ps.KNOWN_VERSION))
+
+    def test_cursor_secret_must_be_strong_and_malformed_macs_refuse(self):
+        for weak in (b'', b'k' * 31, 'text-secret-that-is-long-enough-to-pass-32'):
+            with self.subTest(secret=weak):
+                with self.assertRaises(ValueError):
+                    ps.catalog_page(CATALOG, context(), weak, page_size=10)
+        _, nxt, _ = ps.catalog_page(CATALOG, context(), SECRET, page_size=10)
+        raw, mac = nxt.split('.')
+        import base64
+        plus = base64.urlsafe_b64encode(b'+10').decode('ascii').rstrip('=') + '.' + mac
+        padded = base64.urlsafe_b64encode(b'010').decode('ascii').rstrip('=') + '.' + mac
+        for bad in (raw + '.' + '\u00e9' * 32, plus, padded, raw + '.'):
+            with self.subTest(cursor=bad):
+                with self.assertRaises(ps.SettingsInvalid) as c:
+                    ps.catalog_page(CATALOG, context(), SECRET, cursor=bad, page_size=10)
+                self.assertEqual(c.exception.code, 'settings.cursor-invalid')
+        items, _, _ = ps.catalog_page(CATALOG, context(), SECRET, cursor=nxt, page_size=10)
+        self.assertEqual(items[0]['id'], 'C11')
+
+    def test_publisher_default_never_reports_withheld(self):
+        four = {'mode': 'selected', 'ids': ['C01', 'C02', 'C03', 'C04']}
+        visible = {'carClasses': {'C01', 'C03'}}
+        state = {'revision': 1, 'personal': {}, 'defaults': {'carClasses': four}}
+        self.assertEqual(ps.effective(state, GRID, visible)['carClasses'],
+                         {'mode': 'selected', 'ids': ['C01', 'C03'], 'withheld': 0})
+        own = {'revision': 2, 'personal': {'carClasses': four}, 'defaults': {}}
+        self.assertEqual(ps.effective(own, GRID, visible)['carClasses'],
+                         {'mode': 'selected', 'ids': ['C01', 'C03'], 'withheld': 2})
+
+
 class PackagePath(unittest.TestCase):
     """The ordinary 0.5 package with the grid declaration, through the 0.5 and published 0.4 checkers."""
 
@@ -443,8 +527,10 @@ class PackagePath(unittest.TestCase):
             for host in (self.host04, None):
                 with self.subTest(required=built['required'], host=host is not None):
                     result = self.r04.validate(built['package'], host)
-                    self.assertNotEqual(result['status'], 'offline-passed')
-                    self.assertTrue(result['errors'])
+                    want = fx('expected.json')['publishedChecker04']
+                    self.assertEqual(result['status'], 'invalid')
+                    self.assertEqual((result['errors'][0]['code'], result['errors'][0]['path']),
+                                     (want['code'], want['path']))
 
 
 if __name__ == '__main__':
