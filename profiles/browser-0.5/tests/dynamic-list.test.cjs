@@ -324,3 +324,26 @@ test('reader counts label length in code points, like the reference', async () =
   assert.equal(h.reader.receive('rlab.host.settings.catalog', Object.assign(h.valid(), c.set)), false);
   assert.equal(h.reader.pending(), 1);
 });
+
+// Re-review of 7f95811: text the host cannot encode as UTF-8 (a lone surrogate) is refused on both sides.
+test('reader refuses text with a lone surrogate: search not sent, labels and refusal text not accepted', async () => {
+  for (const name of ['label-lone-high-surrogate', 'label-eighty-lone-low-surrogates']) {
+    const h = pendingReader();
+    const reply = Object.assign(h.valid(), replies.invalid[name].set);
+    assert.equal(h.reader.receive('rlab.host.settings.catalog', reply), false, name);
+    assert.equal(h.reader.pending(), 1, name);
+    assert.equal(h.reader.receive('rlab.host.settings.refused', { requestId: h.req.id, code: 'settings.cursor-invalid', message: 'x\ud800.', nextStep: 'y.' }), false, name + ' refusal');
+    assert.equal(h.reader.receive('rlab.host.settings.catalog', h.valid()), true, name);
+    await h.p;
+  }
+  const sent = []; const t = timers();
+  const reader = S.createCatalogReader({ declaration, declarationSha256: DIGEST, key: 'carClasses', timers: t,
+    send: (type, payload) => { sent.push({ type, payload }); return '0b6f9c1e-3a2d-4c5b-9e8f-1a2b3c4d0f01'; } });
+  const r = reader.load(requests.invalid['search-lone-surrogate']);
+  assert.equal(sent.length, 0);
+  await assert.rejects(r, /settings\.malformed/);
+  // A whole pair is a normal character and is still sent.
+  reader.load({ search: 'C\ud83d\ude00' }).catch(() => {});
+  assert.equal(sent.length, 1);
+  t.fire();
+});

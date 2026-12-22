@@ -531,7 +531,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "230c04918d988f76e3bf1f1504e541a14916b0ed7672adacfa5814988151cce3"
+          "sha256": "3e720a867dc2078dd3b036a917f226563ce7742870c37ea4ee1f5cc8b0fc240c"
         }
       ],
       "files": [
@@ -609,11 +609,11 @@
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-replies.json",
-          "sha256": "577f44883153bceb72147149dc16063d40aa8ebc6e6561a900b87b83bfc0b9b5"
+          "sha256": "db90d7f6b75d6385c629f940ae6cc384ea9d64767650894278e5f7fcf4cca5be"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-requests.json",
-          "sha256": "9f9b4060eaa201ee623caefce8e0b938d9064c104c34172343e9b815b19bb595"
+          "sha256": "90717a6866fc6fadc4c48ffe5138a28a95905ae59c4a9050e5bb510990803064"
         },
         {
           "path": "profiles/browser-0.5/fixtures/page-settings/dynamic-list/expected.json",
@@ -777,7 +777,7 @@
         },
         {
           "path": "profiles/browser-0.5/sdk/rlab-page-settings.js",
-          "sha256": "6813dd0fe50d0432e6f00b5b6ddde4a95835b59533f3e149763991d099bc8691"
+          "sha256": "92e8ae45b690a058de4595662d3289fd0aca84611817538be06443a6d999b9c7"
         },
         {
           "path": "profiles/browser-0.5/tests/client-required.test.cjs",
@@ -785,7 +785,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/dynamic-list.test.cjs",
-          "sha256": "a57f6b51ab24a086c8fba88bed293eeca37d921d5326ae6fc57520e37a59348c"
+          "sha256": "1a1ead5bc86ac19ef83121d081b3a2014e814cb6bf309e1bed41804c7da4ce3f"
         },
         {
           "path": "profiles/browser-0.5/tests/settings-controller.test.cjs",
@@ -793,7 +793,7 @@
         },
         {
           "path": "profiles/browser-0.5/tests/test_dynamic_list.py",
-          "sha256": "2233d9d958e889ccbc93acf1148ed3c006494b885a38a208c6ef6dca4c43e898"
+          "sha256": "cf49c22a22b8aefae829dc8f81ca0567d6f357cf9d2f31cd9ca848299aa257b0"
         },
         {
           "path": "profiles/browser-0.5/tests/test_page_settings.py",
@@ -805,7 +805,7 @@
         },
         {
           "path": "profiles/browser-0.5/tools/page_settings.py",
-          "sha256": "230c04918d988f76e3bf1f1504e541a14916b0ed7672adacfa5814988151cce3"
+          "sha256": "3e720a867dc2078dd3b036a917f226563ce7742870c37ea4ee1f5cc8b0fc240c"
         },
         {
           "path": "profiles/browser-0.5/tools/rlab.py",

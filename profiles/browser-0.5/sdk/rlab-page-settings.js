@@ -58,6 +58,10 @@
   const exactKeys = (o, keys) => !!o && typeof o === 'object' && !Array.isArray(o) &&
     Object.keys(o).length === keys.length && keys.every(k => Object.prototype.hasOwnProperty.call(o, k));
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  // Text the host can encode as UTF-8: no lone surrogate. The host refuses anything else (settings.malformed).
+  const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+  const wellFormed = s => typeof s === 'string' &&
+    (typeof s.isWellFormed === 'function' ? s.isWellFormed() : !LONE_SURROGATE.test(s));
 
   // ---------- canonical JSON and digest (contract section 4) ----------
   function canonical(v) {
@@ -160,7 +164,7 @@
   function validRefusal(p) {
     if (!isObj(p)) return false;
     const keys = Object.keys(p);
-    if (!['code', 'message', 'nextStep'].every(k => typeof p[k] === 'string' && p[k].length > 0)) return false;
+    if (!['code', 'message', 'nextStep'].every(k => wellFormed(p[k]) && p[k].length > 0)) return false;
     if (!REFUSAL_CODES.has(p.code)) return false;
     if (!keys.every(k => ['code', 'message', 'nextStep', 'requestId', 'revision'].includes(k))) return false;
     if (p.requestId !== undefined && !UUID.test(p.requestId)) return false;
@@ -593,7 +597,7 @@
       const r = request || {};
       const payload = { declarationSha256: options.declarationSha256, key: options.key };
       if (r.search !== undefined && r.search !== '') {
-        if (typeof r.search !== 'string' || /[\u0000-\u001f<>]/.test(r.search)) return Promise.reject(new Error('settings.malformed'));
+        if (!wellFormed(r.search) || /[\u0000-\u001f<>]/.test(r.search)) return Promise.reject(new Error('settings.malformed'));
         payload.search = Array.from(r.search).slice(0, 40).join('');
       }
       if (r.cursor !== undefined && r.cursor !== null) {
@@ -625,7 +629,7 @@
           p.catalog !== field.catalog || p.catalogVersion !== catalog.version || !Array.isArray(p.items) ||
           p.items.length > Math.min(w.pageSize, 100) || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
           !(p.nextCursor === null || (typeof p.nextCursor === 'string' && /^[A-Za-z0-9_.-]{1,512}$/.test(p.nextCursor))) ||
-          !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && typeof i.label === 'string' &&
+          !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && wellFormed(i.id) && wellFormed(i.label) &&
                          Array.from(i.label).length >= 1 && Array.from(i.label).length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||
           new Set(p.items.map(i => i.id)).size !== p.items.length) return false;
       waiting.delete(p.requestId); timers.clear(w.timer);

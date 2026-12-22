@@ -442,6 +442,11 @@ class Messages(unittest.TestCase):
 class ReviewFixes(unittest.TestCase):
     """Independent review of order 06, findings 1, 3, 4 and 6."""
 
+    def test_rl021_next_step_names_both_limits(self):
+        """Re-review of 7f95811: the RL021 next step matches CONTRACT.md section 6."""
+        self.assertIn('32 settings or fewer', ps.NEXT_STEPS['RL021'])
+        self.assertIn('at most 4 dynamic lists', ps.NEXT_STEPS['RL021'])
+
     def test_set_and_hydrate_messages_refuse_non_text_ids(self):
         session = {'sessionId': SESSION, 'lastSequence': 2, 'declarationSha256': ps.digest(GRID)}
         for ids in ([['C01']], [{'id': 'C01'}], ['C01', ['C01']]):

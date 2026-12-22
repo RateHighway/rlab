@@ -77,7 +77,7 @@ DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 # Package and admission codes (checker, upload preflight, central review).
 NEXT_STEPS = {
     'RL020': 'Correct the page-settings declaration so it matches page-settings-declaration-1.0.schema.json, then check again.',
-    'RL021': 'Declare 32 settings or fewer. Combine or remove display choices the page does not need.',
+    'RL021': 'Declare 32 settings or fewer, and at most 4 dynamic lists. Combine or remove display choices the page does not need.',
     'RL022': 'Give every setting, option value and option label its own unique text. Never reuse a retired key.',
     'RL023': 'Set "initial" to a value the field allows: inside the bounds, one of the options, or a list of unique options.',
     'RL024': 'Declare version 1.x.y of com.ratehighway.rlab.page-settings, or make the declaration optional with "required": false. A page with a dynamic list must declare a version this checker knows (1.1.0).',

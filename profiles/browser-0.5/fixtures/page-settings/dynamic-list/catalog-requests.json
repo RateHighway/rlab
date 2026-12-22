@@ -43,6 +43,9 @@
     },
     "cursor-bad-characters": {
       "cursor": "a b"
+    },
+    "search-lone-surrogate": {
+      "search": "C\ud800"
     }
   }
 }

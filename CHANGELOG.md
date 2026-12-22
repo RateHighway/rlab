@@ -47,6 +47,10 @@
   it, and separates a cursor of the wrong shape (`settings.malformed`) from
   one that fails to decode or verify (`settings.cursor-invalid`). The SDK
   counts label length in code points, like the reference.
+- Lone surrogates: the SDK refuses, without sending, search text that the
+  host could not encode as UTF-8, and ignores a reply or refusal whose
+  label, id or text contains a lone surrogate, as the reference already
+  did. The RL021 next step now names the 4-dynamic-list limit.
 
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 
