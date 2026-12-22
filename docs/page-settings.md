@@ -2,9 +2,18 @@
 
 A dispatcher opens Fleet Outlook every morning and changes the forecast from 14 to 30 days. How can the page remember that choice across devices while a new colleague still sees the publisher’s 14-day view?
 
-**Available today on RevenueLab.build:** You can build the controls and try them with sample data during one visit. Browser profile 0.4 has no host operation to save personal page settings. Tell the viewer “Changes last for this visit.” The steps below describe the planned host capability. Use persistent controls only after the target host advertises a versioned contract for them.
+**Available today on RevenueLab.build:** You can build the controls and try them with sample data during one visit. Browser profile 0.4 has no host operation to save personal page settings. Tell the viewer “Changes last for this visit.” RevenueLab.build accepts only `RLAB-PAGE-0.4`.
 
-The proposed browser profile 0.5 defines the `pageSettings` manifest field. Authors can check required and optional settings locally using the [profile guide](../profiles/browser-0.5/README.md) and [synthetic Fleet Outlook fixture](../profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py). RevenueLab.build currently accepts the published 0.4 profile.
+**Candidate, not live:** Draft browser profile 0.5 adds the `pageSettings` manifest field and the page settings capability `com.ratehighway.rlab.page-settings` 1.0.0. It has been exercised only on local test hosts with synthetic data. Check the capability advertised by the host you use. The published 0.4 checker refuses a 0.5 page. Conforming 0.4 hosts must refuse it before display, and RevenueLab.build refuses 0.5 uploads until it releases the capability. Use persistent controls only after the target host advertises `"status": "supported"` for this contract.
+
+| Candidate file | What it gives you |
+| --- | --- |
+| [Settings contract](../profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md) | Declaration rules, negotiation, digest, messages and error codes |
+| [`fleet-outlook.declaration.json`](../profiles/browser-0.5/fixtures/page-settings/fleet-outlook.declaration.json) | The five-field Fleet Outlook declaration |
+| [`sdk/rlab-page-settings.js`](../profiles/browser-0.5/sdk/rlab-page-settings.js) | The settings helper a page ships in `app/assets/`: load once, autosave, retry, conflicts and reset |
+| [`fleet-outlook/app/`](../profiles/browser-0.5/fixtures/page-settings/fleet-outlook/app/) | The working page, its control bindings in `assets/page.js` and two captured previews |
+| [`make_fleet_outlook_page.py`](../profiles/browser-0.5/fixtures/page-settings/make_fleet_outlook_page.py) | Writes the source folder, the one-ZIP upload and the package, and prints their SHA-256 digests. Declares `"required": true` unless you pass `--optional` |
+| [`tests/settings-controller.test.cjs`](../profiles/browser-0.5/tests/settings-controller.test.cjs) | Shows the helper sends nothing before the first read, saves only edits and stays visit-only without a host |
 
 ## Choose what the page should remember
 
@@ -20,7 +29,7 @@ Store only the choices needed to draw the view. Leave reservation records, price
 
 ## Load the view and save a change
 
-Once the host supports settings, use the declaration and control bindings from its published contract.
+On a host that supports the 0.5 capability, declare the fields in `pageSettings`, ship the helper and bind each control with `bindControl`. Fleet Outlook’s `page.js` shows the complete binding.
 
 1. **Open the page.** Ask the host for the effective settings of the signed-in viewer on this page. Wait before drawing the controls or running a query that depends on them. Apply the result without triggering a save. Opening or previewing a page creates no personal choices.
 2. **Edit one field.** If Alex chooses 30 days and turns totals off, save just those two choices. Leave Group by inherited. An explicit choice still counts when it equals the current default. Preserve values such as off and zero wherever the field allows them.
@@ -31,17 +40,40 @@ The host resolves the person, page instance, site and organization from authoriz
 
 ## Set the first view as the publisher
 
-In the planned publisher workflow, open **Your Pages → Page defaults** for Fleet Outlook on the intended site. Choose 14 days, Vehicle class and totals on. Preview the page as a first-time viewer, review the changes and select **Publish defaults**. Normal edits while viewing the page change only your own view.
+In the candidate publisher workflow, open **Your Pages → Page defaults** for Fleet Outlook on the intended site. Choose 14 days, Vehicle class and totals on. Preview the page as a first-time viewer, review the changes and select **Publish defaults**. Normal edits while viewing the page change only your own view. An assistant may prepare the change, but only the person can select **Publish defaults**.
 
 Try a second publication with 7 days and grouping by location. A new viewer should see **7 days, Location, totals on**. Alex should see **30 days, Location, totals off**, including on another device. If Alex resets only Days ahead, the next view should show **7 days, Location, totals off**.
 
 ## Give the worksheet to your assistant
 
-> Build Fleet Outlook with the three controls in this worksheet and synthetic data. Check the target host’s supported settings contract. If it supports persistence, use its exact declaration and bindings, show save status, and test reopen and reset. Otherwise build a working visit-only preview, say so on the page, and keep the worksheet in the source for the upgrade.
+> Build Fleet Outlook with the controls in this worksheet and synthetic data. Check the target host’s profile and settings capability. If it advertises `com.ratehighway.rlab.page-settings` 1.0.0 as supported, build to `RLAB-PAGE-0.5` from the Fleet Outlook files above, keep the helper and declaration, show save status, and test reopen and reset. Otherwise, including RevenueLab.build today, build a working 0.4 visit-only page, say so on the page, and keep the worksheet in the source for the upgrade.
 
 **With a connected assistant**, use the public RevenueLab guide to search for “page settings persistence”. Ask it to check the supported profile and host capabilities before adding a field or requesting permission. The signed-in starter tool is `revenuelab_get_page_starter`. Reading a guide or getting a starter grants no settings access.
 
 **Without MCP**, save or copy this Markdown and give it to your assistant with the attachable `rlab-standard.md` and the starter ZIP from **Upload page**. Have it return one ZIP with editable source and previews captured from the page using sample data. Sign in, run **Check before uploading**, upload the ZIP and follow the normal review. If you test only the visit-only preview, record that cross-device saving still needs a supported host.
+
+## Remember a choice from a list the page does not know
+
+**Draft, not offered by any host.** Page settings version 1.1.0 adds a dynamic list: a viewer chooses and orders items from a list that only the host knows, such as the car classes their access allows. No host offers it yet, including RevenueLab.build. A page that requires it is refused everywhere today. An optional one works for the visit only. Read [section 8 of the settings contract](../profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md#8-dynamic-lists-contract-110-unadvertised) for the exact rules.
+
+The page names an approved list by its identifier, for example `com.ratehighway.utilization4.car-classes`. The page never supplies a web address, a database query, an organization, a person or code that fetches the list. The host gets the list through its own service connection and shows each viewer only the items they may see. The host saves the item codes the viewer picked. It does not save the list itself or any figures.
+
+| Control | Key | Allowed values | Starting value |
+| --- | --- | --- | --- |
+| Car classes | `carClasses` | All available classes, or 1 to 100 chosen classes in the viewer’s order | All available classes |
+
+Try it with the synthetic list of 56 invented classes, C01 through C56, in [`catalog-c01-c56.json`](../profiles/browser-0.5/fixtures/page-settings/dynamic-list/catalog-c01-c56.json):
+
+1. **Choose ten.** Load the list a page at a time. Pick ten classes including C56, and put C56 first. Save once. The saved value is the ten codes in that order.
+2. **Open it on another device.** The same ten classes appear in the same order. The utilization figures are fresh. Only the choice was saved.
+3. **A second viewer** on the same page still sees all available classes until they choose their own.
+4. **Fewer classes here.** If two of the ten are not available at another location, the page says “8 of your 10 classes are available here.” The two are not deleted. They come back when they are available again.
+   **Keep them when the viewer edits here.** When the saved value shows a `withheld` count above 0, save the edited list with `keepWithheld: true`, for example `selection.value(ids, true)`. The host then keeps the classes the viewer cannot see at this location. Save without it only when the viewer chooses to replace the whole list.
+5. **Start over.** “Use publisher default” for Car classes, or “Use publisher defaults for this page”, removes the personal choice.
+
+A save that includes a class the viewer can no longer see is refused as a whole, with nothing changed. Load the list again and choose from what it shows.
+
+> Build the Utilization Grid with a Car classes control from page settings 1.1.0 section 8 and synthetic classes C01 through C56. Check the target host first. Only if it advertises page settings 1.1.0 as supported and lists `com.ratehighway.utilization4.car-classes` under `dynamicLists`, declare the `dynamicList` field and use `createCatalogReader` and `selection` from the helper. When the saved value shows a `withheld` count above 0, save edits with `keepWithheld: true` so classes not available at this location are kept. Otherwise build a visit-only page, say so on the page, and keep this worksheet in the source for the upgrade.
 
 ## Check the result before release
 

@@ -1,0 +1,33 @@
+{
+  "version": "1.1.0",
+  "required": false,
+  "fields": [
+    {
+      "key": "groupBy",
+      "label": "Group by",
+      "type": "enum",
+      "options": [
+        {
+          "value": "pickupDate",
+          "label": "Pickup date"
+        },
+        {
+          "value": "location",
+          "label": "Location"
+        }
+      ],
+      "initial": "pickupDate"
+    },
+    {
+      "key": "carClasses",
+      "label": "Car classes",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      },
+      "tenant": "org-a"
+    }
+  ]
+}

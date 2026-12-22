@@ -1,0 +1,694 @@
+{
+  "about": "Host replies to one pending car-class catalog request (pageSize 20) for utilization-grid.declaration.json. Tests add requestId and declarationSha256. The page accepts only the valid reply; each invalid one is ignored and the request keeps waiting. The Python reference refuses each with the code given.",
+  "valid": {
+    "key": "carClasses",
+    "catalog": "com.ratehighway.utilization4.car-classes",
+    "catalogVersion": "1.0.0",
+    "items": [
+      {
+        "id": "C01",
+        "label": "Synthetic class C01"
+      },
+      {
+        "id": "C02",
+        "label": "Synthetic class C02"
+      },
+      {
+        "id": "C03",
+        "label": "Synthetic class C03"
+      },
+      {
+        "id": "C04",
+        "label": "Synthetic class C04"
+      },
+      {
+        "id": "C05",
+        "label": "Synthetic class C05"
+      },
+      {
+        "id": "C06",
+        "label": "Synthetic class C06"
+      },
+      {
+        "id": "C07",
+        "label": "Synthetic class C07"
+      },
+      {
+        "id": "C08",
+        "label": "Synthetic class C08"
+      },
+      {
+        "id": "C09",
+        "label": "Synthetic class C09"
+      },
+      {
+        "id": "C10",
+        "label": "Synthetic class C10"
+      },
+      {
+        "id": "C11",
+        "label": "Synthetic class C11"
+      },
+      {
+        "id": "C12",
+        "label": "Synthetic class C12"
+      },
+      {
+        "id": "C13",
+        "label": "Synthetic class C13"
+      },
+      {
+        "id": "C14",
+        "label": "Synthetic class C14"
+      },
+      {
+        "id": "C15",
+        "label": "Synthetic class C15"
+      },
+      {
+        "id": "C16",
+        "label": "Synthetic class C16"
+      },
+      {
+        "id": "C17",
+        "label": "Synthetic class C17"
+      },
+      {
+        "id": "C18",
+        "label": "Synthetic class C18"
+      },
+      {
+        "id": "C19",
+        "label": "Synthetic class C19"
+      },
+      {
+        "id": "C20",
+        "label": "Synthetic class C20"
+      }
+    ],
+    "nextCursor": "MjA.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "total": 56
+  },
+  "invalid": {
+    "catalog-version-changed": {
+      "set": {
+        "catalogVersion": "9.0.0"
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-version-number": {
+      "set": {
+        "catalogVersion": 1
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-other": {
+      "set": {
+        "catalog": "com.example.other.catalog"
+      },
+      "code": "settings.malformed"
+    },
+    "catalog-missing": {
+      "remove": "catalog",
+      "code": "settings.malformed"
+    },
+    "id-number": {
+      "set": {
+        "items": [
+          {
+            "id": 17,
+            "label": "C01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "id-pattern": {
+      "set": {
+        "items": [
+          {
+            "id": "*CAR",
+            "label": "*CAR"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "id-lowercase": {
+      "set": {
+        "items": [
+          {
+            "id": "c01",
+            "label": "c01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-number": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": 17
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-markup": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "<script>"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "item-extra-field": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "C01",
+            "tenant": "org-b"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "duplicate-items": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "Synthetic class C01"
+          },
+          {
+            "id": "C02",
+            "label": "Synthetic class C02"
+          },
+          {
+            "id": "C01",
+            "label": "Synthetic class C01"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "extra-field": {
+      "set": {
+        "tenant": "org-b"
+      },
+      "code": "settings.malformed"
+    },
+    "key-static": {
+      "set": {
+        "key": "groupBy"
+      },
+      "code": "settings.malformed"
+    },
+    "total-below-items": {
+      "set": {
+        "total": 3
+      },
+      "code": "settings.malformed"
+    },
+    "total-boolean": {
+      "set": {
+        "total": true
+      },
+      "code": "settings.malformed"
+    },
+    "next-cursor-bad": {
+      "set": {
+        "nextCursor": "a b"
+      },
+      "code": "settings.malformed"
+    },
+    "request-id-not-uuid": {
+      "set": {
+        "requestId": "abc"
+      },
+      "code": "settings.malformed"
+    },
+    "declaration-other": {
+      "set": {
+        "declarationSha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "code": "settings.session-mismatch"
+    },
+    "over-one-hundred-items": {
+      "set": {
+        "items": [
+          {
+            "id": "X0",
+            "label": "X0"
+          },
+          {
+            "id": "X1",
+            "label": "X1"
+          },
+          {
+            "id": "X2",
+            "label": "X2"
+          },
+          {
+            "id": "X3",
+            "label": "X3"
+          },
+          {
+            "id": "X4",
+            "label": "X4"
+          },
+          {
+            "id": "X5",
+            "label": "X5"
+          },
+          {
+            "id": "X6",
+            "label": "X6"
+          },
+          {
+            "id": "X7",
+            "label": "X7"
+          },
+          {
+            "id": "X8",
+            "label": "X8"
+          },
+          {
+            "id": "X9",
+            "label": "X9"
+          },
+          {
+            "id": "X10",
+            "label": "X10"
+          },
+          {
+            "id": "X11",
+            "label": "X11"
+          },
+          {
+            "id": "X12",
+            "label": "X12"
+          },
+          {
+            "id": "X13",
+            "label": "X13"
+          },
+          {
+            "id": "X14",
+            "label": "X14"
+          },
+          {
+            "id": "X15",
+            "label": "X15"
+          },
+          {
+            "id": "X16",
+            "label": "X16"
+          },
+          {
+            "id": "X17",
+            "label": "X17"
+          },
+          {
+            "id": "X18",
+            "label": "X18"
+          },
+          {
+            "id": "X19",
+            "label": "X19"
+          },
+          {
+            "id": "X20",
+            "label": "X20"
+          },
+          {
+            "id": "X21",
+            "label": "X21"
+          },
+          {
+            "id": "X22",
+            "label": "X22"
+          },
+          {
+            "id": "X23",
+            "label": "X23"
+          },
+          {
+            "id": "X24",
+            "label": "X24"
+          },
+          {
+            "id": "X25",
+            "label": "X25"
+          },
+          {
+            "id": "X26",
+            "label": "X26"
+          },
+          {
+            "id": "X27",
+            "label": "X27"
+          },
+          {
+            "id": "X28",
+            "label": "X28"
+          },
+          {
+            "id": "X29",
+            "label": "X29"
+          },
+          {
+            "id": "X30",
+            "label": "X30"
+          },
+          {
+            "id": "X31",
+            "label": "X31"
+          },
+          {
+            "id": "X32",
+            "label": "X32"
+          },
+          {
+            "id": "X33",
+            "label": "X33"
+          },
+          {
+            "id": "X34",
+            "label": "X34"
+          },
+          {
+            "id": "X35",
+            "label": "X35"
+          },
+          {
+            "id": "X36",
+            "label": "X36"
+          },
+          {
+            "id": "X37",
+            "label": "X37"
+          },
+          {
+            "id": "X38",
+            "label": "X38"
+          },
+          {
+            "id": "X39",
+            "label": "X39"
+          },
+          {
+            "id": "X40",
+            "label": "X40"
+          },
+          {
+            "id": "X41",
+            "label": "X41"
+          },
+          {
+            "id": "X42",
+            "label": "X42"
+          },
+          {
+            "id": "X43",
+            "label": "X43"
+          },
+          {
+            "id": "X44",
+            "label": "X44"
+          },
+          {
+            "id": "X45",
+            "label": "X45"
+          },
+          {
+            "id": "X46",
+            "label": "X46"
+          },
+          {
+            "id": "X47",
+            "label": "X47"
+          },
+          {
+            "id": "X48",
+            "label": "X48"
+          },
+          {
+            "id": "X49",
+            "label": "X49"
+          },
+          {
+            "id": "X50",
+            "label": "X50"
+          },
+          {
+            "id": "X51",
+            "label": "X51"
+          },
+          {
+            "id": "X52",
+            "label": "X52"
+          },
+          {
+            "id": "X53",
+            "label": "X53"
+          },
+          {
+            "id": "X54",
+            "label": "X54"
+          },
+          {
+            "id": "X55",
+            "label": "X55"
+          },
+          {
+            "id": "X56",
+            "label": "X56"
+          },
+          {
+            "id": "X57",
+            "label": "X57"
+          },
+          {
+            "id": "X58",
+            "label": "X58"
+          },
+          {
+            "id": "X59",
+            "label": "X59"
+          },
+          {
+            "id": "X60",
+            "label": "X60"
+          },
+          {
+            "id": "X61",
+            "label": "X61"
+          },
+          {
+            "id": "X62",
+            "label": "X62"
+          },
+          {
+            "id": "X63",
+            "label": "X63"
+          },
+          {
+            "id": "X64",
+            "label": "X64"
+          },
+          {
+            "id": "X65",
+            "label": "X65"
+          },
+          {
+            "id": "X66",
+            "label": "X66"
+          },
+          {
+            "id": "X67",
+            "label": "X67"
+          },
+          {
+            "id": "X68",
+            "label": "X68"
+          },
+          {
+            "id": "X69",
+            "label": "X69"
+          },
+          {
+            "id": "X70",
+            "label": "X70"
+          },
+          {
+            "id": "X71",
+            "label": "X71"
+          },
+          {
+            "id": "X72",
+            "label": "X72"
+          },
+          {
+            "id": "X73",
+            "label": "X73"
+          },
+          {
+            "id": "X74",
+            "label": "X74"
+          },
+          {
+            "id": "X75",
+            "label": "X75"
+          },
+          {
+            "id": "X76",
+            "label": "X76"
+          },
+          {
+            "id": "X77",
+            "label": "X77"
+          },
+          {
+            "id": "X78",
+            "label": "X78"
+          },
+          {
+            "id": "X79",
+            "label": "X79"
+          },
+          {
+            "id": "X80",
+            "label": "X80"
+          },
+          {
+            "id": "X81",
+            "label": "X81"
+          },
+          {
+            "id": "X82",
+            "label": "X82"
+          },
+          {
+            "id": "X83",
+            "label": "X83"
+          },
+          {
+            "id": "X84",
+            "label": "X84"
+          },
+          {
+            "id": "X85",
+            "label": "X85"
+          },
+          {
+            "id": "X86",
+            "label": "X86"
+          },
+          {
+            "id": "X87",
+            "label": "X87"
+          },
+          {
+            "id": "X88",
+            "label": "X88"
+          },
+          {
+            "id": "X89",
+            "label": "X89"
+          },
+          {
+            "id": "X90",
+            "label": "X90"
+          },
+          {
+            "id": "X91",
+            "label": "X91"
+          },
+          {
+            "id": "X92",
+            "label": "X92"
+          },
+          {
+            "id": "X93",
+            "label": "X93"
+          },
+          {
+            "id": "X94",
+            "label": "X94"
+          },
+          {
+            "id": "X95",
+            "label": "X95"
+          },
+          {
+            "id": "X96",
+            "label": "X96"
+          },
+          {
+            "id": "X97",
+            "label": "X97"
+          },
+          {
+            "id": "X98",
+            "label": "X98"
+          },
+          {
+            "id": "X99",
+            "label": "X99"
+          },
+          {
+            "id": "X100",
+            "label": "X100"
+          }
+        ],
+        "total": 101
+      },
+      "code": "settings.malformed"
+    },
+    "label-81-code-points": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-lone-high-surrogate": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "\ud800"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    },
+    "label-eighty-lone-low-surrogates": {
+      "set": {
+        "items": [
+          {
+            "id": "C01",
+            "label": "\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00\udc00"
+          }
+        ]
+      },
+      "code": "settings.malformed"
+    }
+  },
+  "validLabels": {
+    "about": "Labels at the limit, counted in Unicode code points (80 emoji are 160 UTF-16 units). Page and reference both accept them.",
+    "eighty-code-points": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+    "one-code-point": "C"
+  }
+}

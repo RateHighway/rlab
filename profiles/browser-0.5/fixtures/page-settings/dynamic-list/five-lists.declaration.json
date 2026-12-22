@@ -1,0 +1,56 @@
+{
+  "version": "1.1.0",
+  "required": false,
+  "fields": [
+    {
+      "key": "list0",
+      "label": "List 0",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      }
+    },
+    {
+      "key": "list1",
+      "label": "List 1",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      }
+    },
+    {
+      "key": "list2",
+      "label": "List 2",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      }
+    },
+    {
+      "key": "list3",
+      "label": "List 3",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      }
+    },
+    {
+      "key": "list4",
+      "label": "List 4",
+      "type": "dynamicList",
+      "catalog": "com.ratehighway.utilization4.car-classes",
+      "maxItems": 100,
+      "initial": {
+        "mode": "all"
+      }
+    }
+  ]
+}

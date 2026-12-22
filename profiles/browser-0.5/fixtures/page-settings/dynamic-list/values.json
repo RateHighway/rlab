@@ -1,0 +1,368 @@
+{
+  "about": "Saved values for the carClasses field of utilization-grid.declaration.json, checked offline (shape and catalog id pattern only). Whether each id is one the viewer may see is the host's online decision.",
+  "valid": {
+    "ten-including-c56-custom-order": {
+      "mode": "selected",
+      "ids": [
+        "C56",
+        "C03",
+        "C11",
+        "C07",
+        "C42",
+        "C19",
+        "C01",
+        "C30",
+        "C25",
+        "C14"
+      ]
+    },
+    "all": {
+      "mode": "all"
+    },
+    "keep-withheld": {
+      "mode": "selected",
+      "ids": [
+        "C02"
+      ],
+      "keepWithheld": true
+    },
+    "one-hundred": {
+      "mode": "selected",
+      "ids": [
+        "X000",
+        "X001",
+        "X002",
+        "X003",
+        "X004",
+        "X005",
+        "X006",
+        "X007",
+        "X008",
+        "X009",
+        "X010",
+        "X011",
+        "X012",
+        "X013",
+        "X014",
+        "X015",
+        "X016",
+        "X017",
+        "X018",
+        "X019",
+        "X020",
+        "X021",
+        "X022",
+        "X023",
+        "X024",
+        "X025",
+        "X026",
+        "X027",
+        "X028",
+        "X029",
+        "X030",
+        "X031",
+        "X032",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X037",
+        "X038",
+        "X039",
+        "X040",
+        "X041",
+        "X042",
+        "X043",
+        "X044",
+        "X045",
+        "X046",
+        "X047",
+        "X048",
+        "X049",
+        "X050",
+        "X051",
+        "X052",
+        "X053",
+        "X054",
+        "X055",
+        "X056",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X061",
+        "X062",
+        "X063",
+        "X064",
+        "X065",
+        "X066",
+        "X067",
+        "X068",
+        "X069",
+        "X070",
+        "X071",
+        "X072",
+        "X073",
+        "X074",
+        "X075",
+        "X076",
+        "X077",
+        "X078",
+        "X079",
+        "X080",
+        "X081",
+        "X082",
+        "X083",
+        "X084",
+        "X085",
+        "X086",
+        "X087",
+        "X088",
+        "X089",
+        "X090",
+        "X091",
+        "X092",
+        "X093",
+        "X094",
+        "X095",
+        "X096",
+        "X097",
+        "X098",
+        "X099"
+      ]
+    }
+  },
+  "invalid": {
+    "duplicate": {
+      "mode": "selected",
+      "ids": [
+        "C01",
+        "C02",
+        "C01"
+      ]
+    },
+    "empty-selection": {
+      "mode": "selected",
+      "ids": []
+    },
+    "lowercase-id": {
+      "mode": "selected",
+      "ids": [
+        "c01"
+      ]
+    },
+    "pattern-not-a-class": {
+      "mode": "selected",
+      "ids": [
+        "*CAR"
+      ]
+    },
+    "nine-characters": {
+      "mode": "selected",
+      "ids": [
+        "ABCDEFGHI"
+      ]
+    },
+    "forty-one-characters": {
+      "mode": "selected",
+      "ids": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ]
+    },
+    "non-ascii": {
+      "mode": "selected",
+      "ids": [
+        "Cé01"
+      ]
+    },
+    "over-one-hundred": {
+      "mode": "selected",
+      "ids": [
+        "X000",
+        "X001",
+        "X002",
+        "X003",
+        "X004",
+        "X005",
+        "X006",
+        "X007",
+        "X008",
+        "X009",
+        "X010",
+        "X011",
+        "X012",
+        "X013",
+        "X014",
+        "X015",
+        "X016",
+        "X017",
+        "X018",
+        "X019",
+        "X020",
+        "X021",
+        "X022",
+        "X023",
+        "X024",
+        "X025",
+        "X026",
+        "X027",
+        "X028",
+        "X029",
+        "X030",
+        "X031",
+        "X032",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X037",
+        "X038",
+        "X039",
+        "X040",
+        "X041",
+        "X042",
+        "X043",
+        "X044",
+        "X045",
+        "X046",
+        "X047",
+        "X048",
+        "X049",
+        "X050",
+        "X051",
+        "X052",
+        "X053",
+        "X054",
+        "X055",
+        "X056",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X061",
+        "X062",
+        "X063",
+        "X064",
+        "X065",
+        "X066",
+        "X067",
+        "X068",
+        "X069",
+        "X070",
+        "X071",
+        "X072",
+        "X073",
+        "X074",
+        "X075",
+        "X076",
+        "X077",
+        "X078",
+        "X079",
+        "X080",
+        "X081",
+        "X082",
+        "X083",
+        "X084",
+        "X085",
+        "X086",
+        "X087",
+        "X088",
+        "X089",
+        "X090",
+        "X091",
+        "X092",
+        "X093",
+        "X094",
+        "X095",
+        "X096",
+        "X097",
+        "X098",
+        "X099",
+        "X100"
+      ]
+    },
+    "unknown-mode": {
+      "mode": "some"
+    },
+    "all-with-ids": {
+      "mode": "all",
+      "ids": [
+        "C01"
+      ]
+    },
+    "resolver-in-value": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ],
+      "url": "https://example.com"
+    },
+    "withheld-in-save": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ],
+      "withheld": 2
+    },
+    "keep-withheld-not-boolean": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ],
+      "keepWithheld": "yes"
+    },
+    "list-not-object": [
+      "C01"
+    ],
+    "id-is-list": {
+      "mode": "selected",
+      "ids": [
+        [
+          "C01"
+        ]
+      ]
+    },
+    "id-is-object": {
+      "mode": "selected",
+      "ids": [
+        {
+          "id": "C01"
+        }
+      ]
+    }
+  },
+  "invalidEffective": {
+    "about": "Effective (hydrate and acknowledgement) values the page must refuse with settings.invalid-value.",
+    "id-is-list": {
+      "mode": "selected",
+      "ids": [
+        [
+          "C01"
+        ]
+      ],
+      "withheld": 0
+    },
+    "id-is-object": {
+      "mode": "selected",
+      "ids": [
+        {
+          "id": "C01"
+        }
+      ],
+      "withheld": 1
+    },
+    "withheld-not-integer": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ],
+      "withheld": true
+    },
+    "saved-form": {
+      "mode": "selected",
+      "ids": [
+        "C01"
+      ]
+    }
+  }
+}

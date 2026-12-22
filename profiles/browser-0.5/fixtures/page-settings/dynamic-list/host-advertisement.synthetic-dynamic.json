@@ -1,0 +1,21 @@
+{
+  "capability": "com.ratehighway.rlab.page-settings",
+  "version": "1.1.0",
+  "status": "supported",
+  "limits": {
+    "fields": 32,
+    "valueBytes": 8192,
+    "effectiveBytes": 65536
+  },
+  "dynamicLists": {
+    "version": "1.0.0",
+    "catalogs": [
+      "com.ratehighway.utilization4.car-classes"
+    ],
+    "limits": {
+      "selectedItems": 100,
+      "idLength": 40,
+      "pageSize": 100
+    }
+  }
+}
