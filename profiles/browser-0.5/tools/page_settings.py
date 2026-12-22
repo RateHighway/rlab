@@ -1,4 +1,9 @@
-"""Reference checks for the personal page settings capability, version 1.0.0.
+"""Reference checks for the personal page settings capability, versions 1.0.0 and 1.1.0.
+
+1.1.0 adds dynamicList (contract section 8): a viewer's ordered choice from an
+approved server-owned catalog, such as the car classes a grant allows. This
+module checks structure offline. Whether an item is one the viewer may see is
+an online authorization the host decides on every catalog read and save.
 
 Capability: com.ratehighway.rlab.page-settings, declared by an RLAB-PAGE-0.5
 page in the first-class top-level manifest field "pageSettings" and offered by
@@ -14,7 +19,9 @@ repeat unchanged.
 No code execution, network access or third-party dependencies. Standard
 library only. This module decides structure and binding; it grants nothing.
 """
+import base64
 import hashlib
+import hmac
 import importlib.util
 import json
 import math
@@ -23,7 +30,19 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CAPABILITY = 'com.ratehighway.rlab.page-settings'
-CONTRACT_VERSION = '1.0.0'
+CONTRACT_VERSION = '1.0.0'          # binding version of a 1.0 page; a 1.1 page binds its own version
+KNOWN_VERSION = '1.1.0'             # highest 1.x this checker understands
+DYNAMIC_VERSION = (1, 1, 0)         # first contract version with dynamicList
+DYNAMIC_LIST_VERSION = '1.0.0'      # dynamic list sub-contract (catalog messages, value forms)
+CATALOGS = 'catalogs/dynamic-list-catalogs-1.0.json'
+MAX_DYNAMIC_FIELDS = 4
+MAX_SELECTED = 100
+MAX_ID_LENGTH = 40
+MAX_PAGE_SIZE = 100
+MAX_SEARCH = 40
+MIN_CURSOR_SECRET = 32               # bytes; contract section 8.4
+MAX_CURSOR = 512
+ID_SHAPE = re.compile(r'[\x21-\x7e]{1,40}')   # printable ASCII, no space; each catalog narrows it
 SUPPORTED_MAJOR = 1
 SCHEMA = 'schemas/page-settings-declaration-1.0.schema.json'
 HOST_SCHEMA = 'schemas/page-settings-host-1.0.schema.json'
@@ -45,9 +64,11 @@ NUMBER_MIN_MAGNITUDE = 0.0001
 NUMBER_MAX_MAGNITUDE = 1e15
 PROTOCOL_VERSION = '0.2'
 PAGE_TYPES = {'rlab.page.settings.read', 'rlab.page.settings.set',
-              'rlab.page.settings.unset', 'rlab.page.settings.reset'}
+              'rlab.page.settings.unset', 'rlab.page.settings.reset',
+              'rlab.page.settings.catalog'}
 HOST_TYPES = {'rlab.host.settings.hydrate', 'rlab.host.settings.ack',
-              'rlab.host.settings.refused', 'rlab.host.settings.unavailable'}
+              'rlab.host.settings.refused', 'rlab.host.settings.unavailable',
+              'rlab.host.settings.catalog'}
 ENVELOPE_KEYS = {'protocolVersion', 'type', 'id', 'timestamp', 'sessionId', 'sequence', 'payload'}
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')
 TIMESTAMP = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z')
@@ -56,12 +77,14 @@ DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 # Package and admission codes (checker, upload preflight, central review).
 NEXT_STEPS = {
     'RL020': 'Correct the page-settings declaration so it matches page-settings-declaration-1.0.schema.json, then check again.',
-    'RL021': 'Declare 32 settings or fewer. Combine or remove display choices the page does not need.',
+    'RL021': 'Declare 32 settings or fewer, and at most 4 dynamic lists. Combine or remove display choices the page does not need.',
     'RL022': 'Give every setting, option value and option label its own unique text. Never reuse a retired key.',
     'RL023': 'Set "initial" to a value the field allows: inside the bounds, one of the options, or a list of unique options.',
-    'RL024': 'Declare version 1.x.y of com.ratehighway.rlab.page-settings, or make the declaration optional with "required": false.',
+    'RL024': 'Declare version 1.x.y of com.ratehighway.rlab.page-settings, or make the declaration optional with "required": false. A page with a dynamic list must declare a version this checker knows (1.1.0).',
     'RL025': 'Choose a host that advertises com.ratehighway.rlab.page-settings 1.x, or set "required": false so the page works with visit-only settings.',
     'RL026': 'Store fewer or shorter choices. The saved choices for one viewer on one page must fit in 8,192 bytes of JSON.',
+    'RL027': 'Name an approved catalog from catalogs/dynamic-list-catalogs-1.0.json and declare page-settings version 1.1.0 or later.',
+    'RL028': 'Choose a host that advertises this catalog under pageSettings.dynamicLists, or set "required": false so the page works with visit-only settings.',
 }
 
 # Runtime refusal codes a host returns in rlab.host.settings.refused or
@@ -83,6 +106,13 @@ RUNTIME = {
                                   'Reload the page to start a new session.'),
     'settings.malformed': ('The settings message is not in the expected form.',
                            'Send a message that matches the page-settings 1.0 contract.'),
+    # Dynamic lists (1.1.0). Every answer is already filtered to the viewer's current access.
+    'settings.choice-unavailable': ('One or more of the chosen items are not available to you now.',
+                                    'Load the list again and choose from the items it shows.'),
+    'settings.cursor-invalid': ('That list position belongs to a different search, page or session.',
+                                'Start the list again from the first page.'),
+    'settings.catalog-unavailable': ('The list of choices could not be loaded right now.',
+                                     'Try again. Your saved choices are unchanged.'),
 }
 
 
@@ -209,6 +239,8 @@ def advertisement_of(host):
 
 def value_ok(field, value):
     kind = field['type']
+    if kind == 'dynamicList':
+        return dynamic_value_ok(field, value)
     if kind == 'boolean':
         return type(value) is bool
     if kind == 'integer':
@@ -223,6 +255,65 @@ def value_ok(field, value):
                 and len(set(value)) == len(value)
                 and field.get('minItems', 0) <= len(value) <= field['maxItems'])
     return False
+
+
+_catalogs = None
+
+
+def catalogs():
+    """The approved catalog registry, read once from CATALOGS."""
+    global _catalogs
+    if _catalogs is None:
+        _catalogs = json.loads((ROOT / CATALOGS).read_text(encoding='utf-8'))['catalogs']
+    return _catalogs
+
+
+def _id_ok(field, item):
+    entry = catalogs().get(field.get('catalog'))
+    return (isinstance(item, str) and ID_SHAPE.fullmatch(item) is not None and entry is not None
+            and re.fullmatch(entry['idPattern'], item) is not None)
+
+
+def dynamic_value_ok(field, value, effective=False):
+    """Offline shape of a dynamicList value.
+
+    Stored or saved: {"mode": "all"} or {"mode": "selected", "ids": [1..maxItems unique ids]}.
+    A save may add "keepWithheld": true to keep saved ids the viewer cannot see now.
+    Effective (hydrate/ack, effective=True): {"mode": "all"} or
+    {"mode": "selected", "ids": [0..maxItems visible ids], "withheld": n}, where n counts saved ids
+    the host did not return because they are absent or not permitted now.
+    Whether an id is one the viewer may see is decided online by the host, never here.
+    """
+    if not isinstance(value, dict):
+        return False
+    if value.get('mode') == 'all':
+        return set(value) == {'mode'}
+    if value.get('mode') != 'selected':
+        return False
+    ids = value.get('ids')
+    if effective:
+        if set(value) != {'mode', 'ids', 'withheld'}:
+            return False
+        withheld = value['withheld']
+        if not (_is_int(withheld) and 0 <= withheld <= MAX_SELECTED):
+            return False
+        low = 0
+    else:
+        if not set(value) <= {'mode', 'ids', 'keepWithheld'} or 'ids' not in value:
+            return False
+        if 'keepWithheld' in value and type(value['keepWithheld']) is not bool:
+            return False
+        low = 1
+    if not isinstance(ids, list) or not low <= len(ids) <= field['maxItems']:
+        return False
+    if effective and len(ids) + value['withheld'] > field['maxItems']:
+        return False
+    # Every id must be text before the duplicate check: set() would raise on a list or object.
+    return all(_id_ok(field, x) for x in ids) and len(set(ids)) == len(ids)
+
+
+def dynamic_fields(declaration):
+    return [f for f in declaration.get('fields', []) if isinstance(f, dict) and f.get('type') == 'dynamicList']
 
 
 def check_declaration(declaration):
@@ -245,14 +336,25 @@ def check_declaration(declaration):
     if version_tuple(v)[0] != SUPPORTED_MAJOR:
         if declaration['required'] is True:
             fail('RL024', PATH + '.version',
-                 'The page requires page-settings version ' + v + '. This checker knows only version '
-                 + CONTRACT_VERSION + ', so the page cannot be shown with saved settings.')
+                 'The page requires page-settings version ' + v + '. This checker knows only versions up to '
+                 + KNOWN_VERSION + ', so the page cannot be shown with saved settings.')
         return None
     fields = declaration.get('fields')
     if isinstance(fields, list) and len(fields) > MAX_FIELDS:
         fail('RL021', PATH + '.fields',
              'The page declares ' + str(len(fields)) + ' settings. The limit is ' + str(MAX_FIELDS) + '.')
     _schema_check(declaration, SCHEMA, 'RL020')
+    dynamic = dynamic_fields(declaration)
+    if dynamic and version_tuple(v) < DYNAMIC_VERSION:
+        fail('RL027', PATH + '.version', 'The page declares a dynamic list, which needs page-settings version '
+             '1.1.0 or later. It declares ' + v + '.')
+    if dynamic and version_tuple(v) > version_tuple(KNOWN_VERSION):
+        fail('RL024', PATH + '.version', 'The page declares a dynamic list under page-settings version ' + v
+             + '. This checker knows dynamic lists only up to version ' + KNOWN_VERSION
+             + ', so it cannot admit the page. Declare version ' + KNOWN_VERSION + '.')
+    if len(dynamic) > MAX_DYNAMIC_FIELDS:
+        fail('RL021', PATH + '.fields', 'The page declares ' + str(len(dynamic)) + ' dynamic lists. The limit is '
+             + str(MAX_DYNAMIC_FIELDS) + '.')
     retired = declaration.get('retiredKeys', [])
     keys = [f['key'] for f in fields]
     if len(set(keys)) != len(keys):
@@ -270,6 +372,9 @@ def check_declaration(declaration):
                 fail('RL020', where, 'The bounds of ' + field['key'] + ' must be ' + kind + ' values in the allowed range.')
             if field['minimum'] > field['maximum']:
                 fail('RL020', where, 'The minimum of ' + field['key'] + ' is larger than its maximum.')
+        if kind == 'dynamicList' and field['catalog'] not in catalogs():
+            fail('RL027', where + '.catalog', 'The catalog ' + field['catalog'] + ' is not an approved catalog. '
+                 'A page may name only a catalog listed in ' + CATALOGS + '.')
         if kind in ('enum', 'enumList'):
             values = [o['value'] for o in field['options']]
             labels = [o['label'] for o in field['options']]
@@ -277,6 +382,9 @@ def check_declaration(declaration):
                 fail('RL022', where + '.options', 'Two options of ' + field['key'] + ' share a value or label.')
             if kind == 'enumList' and not field.get('minItems', 0) <= field['maxItems'] <= len(values):
                 fail('RL020', where, 'maxItems of ' + field['key'] + ' must be between minItems and the number of options.')
+        if kind == 'dynamicList' and not canonical_equal(field['initial'], {'mode': 'all'}):
+            fail('RL023', where + '.initial', 'The starting value of ' + field['key'] + ' must be {"mode": "all"}: '
+                 'a page cannot know which items each site\'s viewers may see.')
         if not value_ok(field, field['initial']):
             fail('RL023', where + '.initial', 'The starting value of ' + field['key'] + ' is not allowed by the field.')
     initial = {f['key']: f['initial'] for f in fields}
@@ -292,7 +400,7 @@ def check_value_size(values, path='values', limit=MAX_VALUE_BYTES):
     return size
 
 
-def check_values(declaration, values, path='values', partial=True, limit=MAX_VALUE_BYTES):
+def check_values(declaration, values, path='values', partial=True, limit=MAX_VALUE_BYTES, effective=False):
     """A value map: declared keys only, allowed values, size within `limit`.
 
     The default limit is the 8 KiB cap of one stored record (a personal save or
@@ -304,7 +412,10 @@ def check_values(declaration, values, path='values', partial=True, limit=MAX_VAL
     for key, value in values.items():
         if key not in fields:
             fail('settings.unknown-key', path + '.' + key[:40], RUNTIME['settings.unknown-key'][0])
-        if not value_ok(fields[key], value):
+        field = fields[key]
+        ok = (dynamic_value_ok(field, value, effective=effective) if field['type'] == 'dynamicList'
+              else value_ok(field, value))
+        if not ok:
             fail('settings.invalid-value', path + '.' + key, RUNTIME['settings.invalid-value'][0])
     if not partial and set(values) != set(fields):
         fail('settings.malformed', path, 'The effective settings must name every declared key.')
@@ -334,8 +445,16 @@ def negotiate(declaration, advertisement):
     host_ok = (advertisement is not None and advertisement['status'] == 'supported' and major_ok
                and version_tuple(advertisement['version'])[0] == version_tuple(declaration['version'])[0]
                and version_tuple(advertisement['version']) >= version_tuple(declaration['version']))
-    if host_ok:
+    missing = []
+    if major_ok:
+        offered = set((advertisement or {}).get('dynamicLists', {}).get('catalogs', []))
+        missing = sorted({f['catalog'] for f in dynamic_fields(declaration)} - offered)
+    if host_ok and not missing:
         return 'enabled'
+    if host_ok and declaration.get('required') is True:
+        fail('RL028', PATH + '.fields',
+             'The page requires the dynamic list catalog ' + missing[0] + ', but this host does not offer it. '
+             'The host shows the page as unavailable instead of launching it.')
     if declaration.get('required') is True:
         fail('RL025', PATH + '.required',
              'The page requires saved page settings, but this host does not offer page-settings '
@@ -349,6 +468,14 @@ def check_advertisement(advertisement):
         if not _utf8_ok(advertisement):
             raise SettingsInvalid('RL020', 'host.' + MANIFEST_FIELD, 'not valid Unicode')
         _schema_check(advertisement, HOST_SCHEMA, 'RL020')
+        lists = advertisement.get('dynamicLists')
+        if lists is not None:
+            if version_tuple(advertisement['version']) < DYNAMIC_VERSION:
+                raise SettingsInvalid('RL020', 'host.' + MANIFEST_FIELD, 'dynamicLists needs version 1.1.0 or later')
+            unknown = sorted(set(lists['catalogs']) - set(catalogs()))
+            if unknown:
+                raise SettingsInvalid('RL020', 'host.' + MANIFEST_FIELD, 'dynamicLists names an unapproved catalog, '
+                                      + unknown[0])
     except SettingsInvalid as e:
         fail('RL007', 'host.' + MANIFEST_FIELD,
              'The host capability document has a pageSettings value that does not match '
@@ -356,9 +483,29 @@ def check_advertisement(advertisement):
              'Correct pageSettings in the host capability document, or remove it to mean unavailable.')
 
 
-def admission_binding(declaration_digest, page_id, page_version, package_sha256, source_sha256, placement):
-    """Bind the declaration to the retained package, source and placement. Returns (binding, digest)."""
-    binding = {'capability': CAPABILITY, 'contractVersion': CONTRACT_VERSION,
+def binding_version(declaration):
+    """The contractVersion central review binds for an admitted declaration.
+
+    1.0.0 for a declaration below 1.1.0, an unknown major or anything that is not a declaration (so a
+    1.0 binding and its digest never change); otherwise the declared version, clamped to KNOWN_VERSION
+    so no binding names a version this checker does not know. A dynamic list above KNOWN_VERSION never
+    reaches here: check_declaration refuses it with RL024."""
+    v = declaration.get('version') if isinstance(declaration, dict) else None
+    if not isinstance(v, str) or not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', v):
+        return CONTRACT_VERSION
+    t = version_tuple(v)
+    if t[0] != SUPPORTED_MAJOR or t < DYNAMIC_VERSION:
+        return CONTRACT_VERSION
+    return v if t <= version_tuple(KNOWN_VERSION) else KNOWN_VERSION
+
+
+def admission_binding(declaration_digest, page_id, page_version, package_sha256, source_sha256, placement,
+                      contract_version=CONTRACT_VERSION):
+    """Bind the declaration to the retained package, source and placement. Returns (binding, digest).
+
+    contract_version is the declaration's own version for a 1.1 page; a 1.0 page keeps 1.0.0, so its
+    binding digest is unchanged by the 1.1 addition."""
+    binding = {'capability': CAPABILITY, 'contractVersion': contract_version,
                'declarationSha256': declaration_digest, 'pageId': page_id, 'pageVersion': page_version,
                'packageSha256': package_sha256, 'sourceSha256': source_sha256, 'placement': placement}
     return binding, digest(binding)
@@ -441,6 +588,24 @@ def check_page_message(message, declaration, session):
             fail('settings.malformed', 'message.payload.keys', RUNTIME['settings.malformed'][0])
         if set(keys) - declared:
             fail('settings.unknown-key', 'message.payload.keys', RUNTIME['settings.unknown-key'][0])
+    elif kind == 'rlab.page.settings.catalog':
+        _closed(payload, ['declarationSha256', 'key'], optional=['search', 'cursor', 'pageSize'])
+        key = payload['key']
+        fields = {f['key']: f for f in declaration['fields']}
+        if not isinstance(key, str):
+            fail('settings.malformed', 'message.payload.key', RUNTIME['settings.malformed'][0])
+        if key not in fields or fields[key]['type'] != 'dynamicList':
+            fail('settings.unknown-key', 'message.payload.key', RUNTIME['settings.unknown-key'][0])
+        search = payload.get('search', '')
+        if not isinstance(search, str) or len(search) > MAX_SEARCH or re.search(r'[\x00-\x1f<>]', search):
+            fail('settings.malformed', 'message.payload.search', RUNTIME['settings.malformed'][0])
+        cursor = payload.get('cursor')
+        if cursor is not None and (not isinstance(cursor, str) or not 1 <= len(cursor) <= MAX_CURSOR
+                                   or not re.fullmatch(r'[A-Za-z0-9_.-]+', cursor)):
+            fail('settings.malformed', 'message.payload.cursor', RUNTIME['settings.malformed'][0])
+        size = payload.get('pageSize', 50)
+        if not _is_int(size) or not 1 <= size <= MAX_PAGE_SIZE:
+            fail('settings.malformed', 'message.payload.pageSize', RUNTIME['settings.malformed'][0])
     else:  # reset
         _closed(payload, ['declarationSha256', 'baseRevision'])
         _revision(payload['baseRevision'])
@@ -468,7 +633,7 @@ def check_host_message(message, declaration, session):
         _closed(payload, keys + (['requestId'] if kind.endswith('ack') else []))
         _revision(payload['revision'])
         check_values(declaration, payload['values'], 'message.payload.values', partial=False,
-                     limit=MAX_EFFECTIVE_BYTES)
+                     limit=MAX_EFFECTIVE_BYTES, effective=True)
         personal = payload['personalKeys']
         if (not isinstance(personal, list) or not all(isinstance(k, str) for k in personal)
                 or len(set(personal)) != len(personal) or set(personal) - set(payload['values'])):
@@ -478,6 +643,36 @@ def check_host_message(message, declaration, session):
                  'The host answered for a different page-settings declaration.')
         if kind.endswith('ack') and (not isinstance(payload['requestId'], str) or not UUID.fullmatch(payload['requestId'])):
             fail('settings.malformed', 'message.payload.requestId', RUNTIME['settings.malformed'][0])
+    elif kind == 'rlab.host.settings.catalog':
+        _closed(payload, ['requestId', 'declarationSha256', 'key', 'catalog', 'catalogVersion', 'items', 'nextCursor',
+                          'total'])
+        fields = {f['key']: f for f in declaration['fields']}
+        field = fields.get(payload['key']) if isinstance(payload['key'], str) else None
+        if field is None or field['type'] != 'dynamicList':
+            fail('settings.malformed', 'message.payload.key', RUNTIME['settings.malformed'][0])
+        # The reply names the declared catalog and its approved version; anything else is not this list.
+        if not isinstance(payload['catalog'], str) or payload['catalog'] != field['catalog']:
+            fail('settings.malformed', 'message.payload.catalog', RUNTIME['settings.malformed'][0])
+        items = payload['items']
+        if (not isinstance(items, list) or len(items) > MAX_PAGE_SIZE
+                or not all(isinstance(i, dict) and set(i) == {'id', 'label'} and _id_ok(field, i['id'])
+                           and isinstance(i['label'], str) and 1 <= len(i['label']) <= 80
+                           and not re.search(r'[\x00-\x1f<>]', i['label']) for i in items)
+                or len({i['id'] for i in items}) != len(items)):
+            fail('settings.malformed', 'message.payload.items', RUNTIME['settings.malformed'][0])
+        nxt = payload['nextCursor']
+        if nxt is not None and (not isinstance(nxt, str) or not 1 <= len(nxt) <= MAX_CURSOR
+                                or not re.fullmatch(r'[A-Za-z0-9_.-]+', nxt)):
+            fail('settings.malformed', 'message.payload.nextCursor', RUNTIME['settings.malformed'][0])
+        if not _is_int(payload['total']) or payload['total'] < len(items):
+            fail('settings.malformed', 'message.payload.total', RUNTIME['settings.malformed'][0])
+        if not isinstance(payload['catalogVersion'], str) or payload['catalogVersion'] != catalogs()[field['catalog']]['version']:
+            fail('settings.malformed', 'message.payload.catalogVersion', RUNTIME['settings.malformed'][0])
+        if not isinstance(payload['requestId'], str) or not UUID.fullmatch(payload['requestId']):
+            fail('settings.malformed', 'message.payload.requestId', RUNTIME['settings.malformed'][0])
+        if payload['declarationSha256'] != session['declarationSha256']:
+            fail('settings.session-mismatch', 'message.payload.declarationSha256',
+                 'The host answered for a different page-settings declaration.')
     else:
         _closed(payload, ['code', 'message', 'nextStep'], optional=['requestId', 'revision'])
         allowed = (set(RUNTIME) - {'settings.unavailable'}) if kind.endswith('refused') else {'settings.unavailable'}
@@ -494,7 +689,93 @@ def check_host_message(message, declaration, session):
     return kind
 
 
-def apply_change(state, kind, payload, declaration):
+def merge_dynamic(field, saved, patch, visible):
+    """Reference host merge of one dynamicList save. Atomic: raises before anything is stored.
+
+    `saved` is the stored value or None, `patch` the value the page sent, `visible` the ids this
+    viewer may see now (already resolved through the authorized broker). Semantics:
+      {"mode": "all"}                          every visible item, now and later;
+      {"mode": "selected", "ids": [...]}       explicit replacement: exactly these ids, in this order;
+      {..., "keepWithheld": true}              these ids, then saved ids the viewer cannot see now, kept
+                                               in their saved order without returning them.
+    Every id the page sends must be visible now, or the whole save is refused
+    (settings.choice-unavailable). Reset (unset) removes the stored value.
+    """
+    if patch['mode'] == 'all':
+        return {'mode': 'all'}
+    stale = [i for i in patch['ids'] if i not in visible]
+    if stale:
+        fail('settings.choice-unavailable', 'message.payload.values.' + field['key'],
+             RUNTIME['settings.choice-unavailable'][0])
+    ids = list(patch['ids'])
+    if patch.get('keepWithheld') and saved and saved.get('mode') == 'selected':
+        ids += [i for i in saved['ids'] if i not in visible and i not in ids]
+    if len(ids) > field['maxItems']:
+        fail('settings.invalid-value', 'message.payload.values.' + field['key'], RUNTIME['settings.invalid-value'][0])
+    return {'mode': 'selected', 'ids': ids}
+
+
+def effective_dynamic(stored, visible, inherited=False):
+    """What the host returns for a stored dynamicList value: visible ids in saved order plus a count of
+    withheld ones. Absence and revocation look the same to the page; the host may distinguish them.
+
+    inherited=True for a value the viewer did not save (a publisher default or the declared initial
+    value): withheld is then always 0, so the page never learns how many default items the viewer
+    may not see. Only the viewer's own saved ids are counted."""
+    if stored is None or stored.get('mode') == 'all':
+        return {'mode': 'all'}
+    shown = [i for i in stored['ids'] if i in visible]
+    return {'mode': 'selected', 'ids': shown, 'withheld': 0 if inherited else len(stored['ids']) - len(shown)}
+
+
+def _cursor_mac(secret, context, offset):
+    body = canonical_bytes(dict(context, o=offset))
+    return hmac.new(secret, body, hashlib.sha256).hexdigest()[:32]
+
+
+def catalog_page(items, context, secret, search='', cursor=None, page_size=50):
+    """Reference catalog paging for one dynamicList key.
+
+    `items` is the catalog ALREADY filtered to the viewer's current access, as [{'id', 'label'}], in
+    the host's stable order. `context` binds every cursor: {'session', 'declaration', 'key', 'viewer',
+    'search'} (the viewer is the host's opaque membership reference, never sent to the page). A cursor
+    from another session, declaration, key, viewer or search is refused (settings.cursor-invalid).
+    Returns (page_items, next_cursor, total) where total counts matches the viewer may see.
+
+    `secret` is the host's cursor key: host-side only, never in page code or a package, at least
+    MIN_CURSOR_SECRET bytes, rotated at least per deployment (contract section 8.4). A shorter key is a
+    host configuration error (ValueError), not a page error. Cursors are not bound to the catalog
+    version or a time: if the catalog changes while a viewer browses, a later page can skip or repeat
+    an item, but every page is filtered again to current access, so a cursor never widens access.
+    """
+    if not isinstance(secret, (bytes, bytearray)) or len(secret) < MIN_CURSOR_SECRET:
+        raise ValueError('The cursor secret must be at least %d bytes.' % MIN_CURSOR_SECRET)
+    context = dict(context, search=search)
+    offset = 0
+    if cursor is not None:
+        try:
+            raw, mac = cursor.split('.', 1)
+            text = base64.urlsafe_b64decode(raw + '=' * (-len(raw) % 4)).decode('ascii')
+            if not re.fullmatch(r'0|[1-9][0-9]{0,8}', text):   # one canonical spelling per offset
+                raise ValueError(text)
+            offset = int(text)
+            valid = hmac.compare_digest(mac, _cursor_mac(secret, context, offset))
+        except (ValueError, UnicodeError, TypeError):
+            fail('settings.cursor-invalid', 'message.payload.cursor', RUNTIME['settings.cursor-invalid'][0])
+        if not valid:
+            fail('settings.cursor-invalid', 'message.payload.cursor', RUNTIME['settings.cursor-invalid'][0])
+    needle = search.casefold()
+    matches = [i for i in items if needle in i['id'].casefold() or needle in i['label'].casefold()]
+    chunk = matches[offset:offset + page_size]
+    nxt = None
+    if offset + page_size < len(matches):
+        o = offset + page_size
+        raw = base64.urlsafe_b64encode(str(o).encode('ascii')).decode('ascii').rstrip('=')
+        nxt = raw + '.' + _cursor_mac(secret, context, o)
+    return chunk, nxt, len(matches)
+
+
+def apply_change(state, kind, payload, declaration, visible=None):
     """Reference host transition for set/unset/reset against the stored personal map.
 
     `state` is {'revision': int, 'personal': {...}, 'defaults': {...}} for one
@@ -507,7 +788,15 @@ def apply_change(state, kind, payload, declaration):
         fail('settings.stale-revision', 'message.payload.baseRevision', RUNTIME['settings.stale-revision'][0])
     personal = dict(state['personal'])
     if kind == 'rlab.page.settings.set':
-        personal.update(payload['values'])
+        fields = {f['key']: f for f in declaration['fields']}
+        values = dict(payload['values'])
+        for key, value in payload['values'].items():
+            if fields[key]['type'] == 'dynamicList':
+                if visible is None or key not in visible:
+                    fail('settings.catalog-unavailable', 'message.payload.values.' + key,
+                         RUNTIME['settings.catalog-unavailable'][0])
+                values[key] = merge_dynamic(fields[key], personal.get(key), value, visible[key])
+        personal.update(values)
     elif kind == 'rlab.page.settings.unset':
         for key in payload['keys']:
             personal.pop(key, None)
@@ -520,8 +809,11 @@ def apply_change(state, kind, payload, declaration):
     return {'revision': state['revision'] + 1, 'personal': personal, 'defaults': state['defaults']}
 
 
-def effective(state, declaration):
-    """Personal choice, else site default, else the declared initial value."""
+def effective(state, declaration, visible=None):
+    """Personal choice, else site default, else the declared initial value.
+
+    A dynamicList value is returned as effective_dynamic(stored, visible[key]): ids filtered to the
+    viewer's current access plus a withheld count."""
     out = {}
     for field in declaration['fields']:
         key = field['key']
@@ -531,6 +823,9 @@ def effective(state, declaration):
             out[key] = state['defaults'][key]
         else:
             out[key] = field['initial']
+        if field['type'] == 'dynamicList':
+            out[key] = effective_dynamic(out[key], (visible or {}).get(key, set()),
+                                         inherited=key not in state['personal'])
     return out
 
 

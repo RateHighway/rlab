@@ -1,0 +1,17 @@
+{
+  "about": "The approved server-owned catalogs a dynamicList setting may name (page-settings 1.1.0, dynamic lists 1.0.0). A page names a catalog only by this identifier. It never supplies a URL, query, tenant, member, location or resolver: the host resolves the catalog through its own authorized service broker and filters every answer to the viewer's current access. An identifier not listed here is refused (RL027). Adding a catalog is a reviewed change to this file and to every checker that pins it. Listing a catalog here offers nothing: a host offers it only by naming it in the dynamicLists part of its pageSettings advertisement, and no host does today.",
+  "version": "1.0.0",
+  "catalogs": {
+    "com.ratehighway.utilization4.car-classes": {
+      "version": "1.0.0",
+      "label": "Car classes",
+      "idPattern": "^[A-Z0-9]{1,8}$",
+      "itemLabel": "code",
+      "service": "com.ratehighway.utilization4.query",
+      "source": "GET /v1/utilization4/scope: the union of locations[].carClasses for the locations the launch's grant allows",
+      "identity": "One item is one SIPP code string, exactly as the service returns it, within the one organization of the launch. Two locations that return the same code return the same item. A pattern such as *CAR is not an item and is refused.",
+      "contractPin": "RateHighway/RevenueLab.Build.API docs/UTILIZATION4-SERVICE.md section 5 and docs/UTILIZATION4-BUILDER.md section 6 at 1277e6f",
+      "status": "unadvertised"
+    }
+  }
+}

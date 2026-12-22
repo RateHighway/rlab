@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/RateHighway/rlab/profiles/browser-0.5/schemas/page-settings-declaration-1.0.schema.json",
   "title": "RevenueLab page settings declaration 1.0",
-  "description": "The value of the top-level pageSettings field in an RLAB-PAGE-0.5 manifest. It lists the display choices a host may remember for each signed-in viewer of this page: up to 32 fields, each with a stable key, a label, its allowed values and a starting value. It grants no permission, carries no code and names no organization, site or person. The host decides who the viewer is and where choices are stored. Checked by tools/page_settings.py; limits the schema cannot express (number range, unique keys and labels, valid starting value, 8,192-byte value map) are checked there with codes RL020 to RL026. Contract: extensions/page-settings-1.0/CONTRACT.md.",
+  "description": "The value of the top-level pageSettings field in an RLAB-PAGE-0.5 manifest. It lists the display choices a host may remember for each signed-in viewer of this page: up to 32 fields, each with a stable key, a label, its allowed values and a starting value. It grants no permission, carries no code and names no organization, site or person. The host decides who the viewer is and where choices are stored. Covers contract versions 1.x: 1.0.0 defines boolean, integer, number, enum and enumList; 1.1.0 adds dynamicList, a viewer's ordered choice from an approved server-owned catalog (contract section 8). Checked by tools/page_settings.py; limits the schema cannot express (number range, unique keys and labels, valid starting value, 8,192-byte value map, approved catalog, at most 4 dynamic lists) are checked there with codes RL020 to RL028. Contract: extensions/page-settings-1.0/CONTRACT.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "required", "fields"],
@@ -133,6 +133,25 @@
             "minItems": {"type": "integer", "minimum": 0, "maximum": 32},
             "maxItems": {"type": "integer", "minimum": 1, "maximum": 32},
             "initial": {"type": "array", "maxItems": 32, "items": {"type": "string"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "catalog", "maxItems", "initial"],
+          "description": "Contract 1.1.0 and later only (RL027 under 1.0.x). An ordered choice of items from one approved server-owned catalog, such as the car classes a viewer's grant allows. The page names the catalog by identifier only (catalogs/dynamic-list-catalogs-1.0.json); it never supplies a URL, query, tenant, member, location or resolver, and the catalog's items are never in the declaration. The stored value is {\"mode\": \"all\"} (every item the viewer may see, including future additions) or {\"mode\": \"selected\", \"ids\": [...]} (1 to maxItems unique item ids in the viewer's order). The starting value must be {\"mode\": \"all\"} (RL023), because a page cannot know which items a site's viewers may see. At most 4 dynamicList fields per page (RL021).",
+          "properties": {
+            "key": {"$ref": "#/$defs/key"},
+            "label": {"$ref": "#/$defs/label"},
+            "type": {"const": "dynamicList"},
+            "catalog": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9][a-z0-9-]*){2,6}$",
+              "description": "Identifier of an approved catalog, for example com.ratehighway.utilization4.car-classes. An identifier not in the approved list is refused (RL027)."
+            },
+            "maxItems": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Most items a viewer may select, 1 to 100."},
+            "initial": {"type": "object", "description": "Must be exactly {\"mode\": \"all\"} (RL023)."}
           }
         }
       ]

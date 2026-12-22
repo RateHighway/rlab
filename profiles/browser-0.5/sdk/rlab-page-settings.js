@@ -12,6 +12,10 @@
  *                           are kept, conflicts are re-read and disjoint edits re-applied, overlapping
  *                           ones offered as "Use saved value" / "Keep my change".
  *   bindControl(...)        wires an <input>, <select> or checkbox group to one declared field.
+ *   createCatalogReader(...) pages an approved server-owned catalog for a dynamicList setting
+ *                           (contract 1.1.0, section 8). The host filters every answer to the viewer.
+ *   selection               pure helpers for an ordered dynamicList choice: toggle, move up/down,
+ *                           "8 of your 10" summary. They hold no state and send nothing.
  *
  * Privacy rules this file keeps: values live in memory only. Nothing is written to localStorage,
  * sessionStorage, IndexedDB, cookies, the URL, the console or any statistics object. The page names
@@ -54,6 +58,10 @@
   const exactKeys = (o, keys) => !!o && typeof o === 'object' && !Array.isArray(o) &&
     Object.keys(o).length === keys.length && keys.every(k => Object.prototype.hasOwnProperty.call(o, k));
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  // Text the host can encode as UTF-8: no lone surrogate. The host refuses anything else (settings.malformed).
+  const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+  const wellFormed = s => typeof s === 'string' &&
+    (typeof s.isWellFormed === 'function' ? s.isWellFormed() : !LONE_SURROGATE.test(s));
 
   // ---------- canonical JSON and digest (contract section 4) ----------
   function canonical(v) {
@@ -81,8 +89,44 @@
   }
 
   // ---------- field values (contract section 2) ----------
-  function allowed(field, v) {
+  const DYNAMIC_ID = /^[\x21-\x7e]{1,40}$/;
+  // The approved catalogs (catalogs/dynamic-list-catalogs-1.0.json; a test keeps the two identical).
+  // A page accepts an id, and a catalog reply, only under the version and id rule listed here.
+  const CATALOGS = Object.freeze({
+    'com.ratehighway.utilization4.car-classes': Object.freeze({ version: '1.0.0', idPattern: /^[A-Z0-9]{1,8}$/ })
+  });
+  const catalogOf = field => (field && Object.prototype.hasOwnProperty.call(CATALOGS, field.catalog) ? CATALOGS[field.catalog] : null);
+  const catalogId = (field, x) => {
+    const c = catalogOf(field);
+    return typeof x === 'string' && DYNAMIC_ID.test(x) && !!c && c.idPattern.test(x);
+  };
+  // Runtime refusal codes (contract section 5 and 8). A refusal with any other code is malformed.
+  const REFUSAL_CODES = new Set(['settings.stale-revision', 'settings.invalid-value', 'settings.unknown-key',
+    'settings.too-large', 'settings.not-permitted', 'settings.session-mismatch', 'settings.malformed',
+    'settings.choice-unavailable', 'settings.cursor-invalid', 'settings.catalog-unavailable']);
+  // dynamicList (1.1.0). view=false: a value the page saves ({mode:'all'} or {mode:'selected', ids,
+  // keepWithheld?}). view=true: the effective value a host returns ({mode:'all'} or
+  // {mode:'selected', ids, withheld}). The host checks each id against the viewer's access; the page
+  // checks the shape and the approved catalog's id rule (CATALOGS).
+  function dynamicAllowed(field, v, view) {
+    if (!isObj(v)) return false;
+    if (v.mode === 'all') return exactKeys(v, ['mode']);
+    if (v.mode !== 'selected' || !Array.isArray(v.ids)) return false;
+    if (view) {
+      if (!exactKeys(v, ['mode', 'ids', 'withheld']) || !Number.isSafeInteger(v.withheld) || v.withheld < 0) return false;
+      if (v.ids.length + v.withheld > field.maxItems) return false;
+    } else {
+      const keys = Object.keys(v);
+      if (!keys.every(k => ['mode', 'ids', 'keepWithheld'].includes(k))) return false;
+      if (v.keepWithheld !== undefined && typeof v.keepWithheld !== 'boolean') return false;
+      if (v.ids.length < 1) return false;
+    }
+    if (v.ids.length > field.maxItems || new Set(v.ids).size !== v.ids.length) return false;
+    return v.ids.every(x => catalogId(field, x));
+  }
+  function allowed(field, v, view) {
     switch (field.type) {
+      case 'dynamicList': return dynamicAllowed(field, v, !!view);
       case 'boolean': return typeof v === 'boolean';
       case 'integer': return Number.isSafeInteger(v) && v >= field.minimum && v <= field.maximum;
       case 'number': return typeof v === 'number' && Number.isFinite(v) && v >= field.minimum && v <= field.maximum && (v === 0 || (Math.abs(v) >= 0.0001 && Math.abs(v) <= 1e15));
@@ -110,7 +154,7 @@
     if (!exactKeys(p, keys) || p.declarationSha256 !== digestValue || !Number.isSafeInteger(p.revision) || p.revision < 0) return false;
     if (ack && !UUID.test(p.requestId)) return false;
     if (!isObj(p.values) || Object.keys(p.values).length !== declaration.fields.length) return false;
-    for (const f of declaration.fields) if (!Object.prototype.hasOwnProperty.call(p.values, f.key) || !allowed(f, p.values[f.key])) return false;
+    for (const f of declaration.fields) if (!Object.prototype.hasOwnProperty.call(p.values, f.key) || !allowed(f, p.values[f.key], true)) return false;
     if (!Array.isArray(p.personalKeys) || new Set(p.personalKeys).size !== p.personalKeys.length) return false;
     const declared = new Set(declaration.fields.map(f => f.key));
     if (!p.personalKeys.every(k => typeof k === 'string' && declared.has(k))) return false;
@@ -120,7 +164,8 @@
   function validRefusal(p) {
     if (!isObj(p)) return false;
     const keys = Object.keys(p);
-    if (!['code', 'message', 'nextStep'].every(k => typeof p[k] === 'string' && p[k].length > 0)) return false;
+    if (!['code', 'message', 'nextStep'].every(k => wellFormed(p[k]) && p[k].length > 0)) return false;
+    if (!REFUSAL_CODES.has(p.code)) return false;
     if (!keys.every(k => ['code', 'message', 'nextStep', 'requestId', 'revision'].includes(k))) return false;
     if (p.requestId !== undefined && !UUID.test(p.requestId)) return false;
     if (p.revision !== undefined && !(Number.isSafeInteger(p.revision) && p.revision >= 0)) return false;
@@ -211,12 +256,28 @@
     const stats = { reads: 0, writes: 0, retries: 0 }; // counts only, never values
 
     const personal = k => !!server && server.personalKeys.includes(k);
+    const isDynamic = k => !!fields.get(k) && fields.get(k).type === 'dynamicList';
+    // A dynamic value in the effective (view) form. A pending edit is in the saved form; its withheld
+    // count is 0 unless it keeps the viewer's withheld ids, which the current view already counts.
+    function asView(k, v, now) {
+      if (!isDynamic(k) || !isObj(v) || v.mode !== 'selected') return clone(v);
+      const kept = v.keepWithheld && isObj(now) && now.mode === 'selected' && Number.isSafeInteger(now.withheld) ? now.withheld : 0;
+      return { mode: 'selected', ids: v.ids.slice(), withheld: kept };
+    }
+    // Is the saved view already what this edit asks for? Compare mode and ids only. An edit that
+    // replaces the list is not already applied while the view still withholds saved ids; an edit that
+    // keeps them cannot be shown to match either, because the page cannot see what was kept.
+    function sameDynamic(view, edit) {
+      if (!isObj(view) || !isObj(edit) || view.mode !== edit.mode) return false;
+      if (view.mode === 'all') return true;
+      return same(view.ids, edit.ids) && !(view.withheld > 0);
+    }
     function effective() {
       if (state === 'visit-only') return { values: clone(local), personalKeys: [] };
       if (!server) return { values: initialValues(decl), personalKeys: [] };
       const values = clone(server.values); const keys = new Set(server.personalKeys);
       // An unset shows the key as following the default; its value arrives with the acknowledgement.
-      const overlay = (k, e) => { if (e.op === 'set') { values[k] = clone(e.value); keys.add(k); } else keys.delete(k); };
+      const overlay = (k, e) => { if (e.op === 'set') { values[k] = asView(k, e.value, values[k]); keys.add(k); } else keys.delete(k); };
       if (inflight) { if (inflight.reset) keys.clear(); for (const [k, e] of inflight.keys) overlay(k, e); }
       if (pendingReset) keys.clear();
       for (const [k, e] of pending) overlay(k, e);
@@ -346,7 +407,9 @@
       for (const [k, e] of mine) {
         const nowValue = next.values[k]; const nowPersonal = next.personalKeys.includes(k);
         const untouched = same(nowValue, e.base.value) && nowPersonal === e.base.personal;
-        const already = e.op === 'set' ? (nowPersonal && same(nowValue, e.value)) : !nowPersonal;
+        const already = e.op === 'set'
+          ? (nowPersonal && (isDynamic(k) ? sameDynamic(nowValue, e.value) : same(nowValue, e.value)))
+          : !nowPersonal;
         if (already) continue;
         if (untouched) pending.set(k, { ...e, base: { value: clone(nowValue), personal: nowPersonal } });
         else conflicts.set(k, { mine: e, saved: clone(nowValue), savedPersonal: nowPersonal });
@@ -504,5 +567,104 @@
     };
   }
 
-  return { CAPABILITY, CONTRACT_VERSION, DEBOUNCE_MS, COPY, canonical, digest, allowed, createHostBridge, createSettings, bindControl };
+  // ---------- dynamic lists (contract 1.1.0, section 8) ----------
+  const DYNAMIC_COPY = Object.freeze({
+    allAvailable: 'All available classes',
+    summary: (selected, total) => selected + ' of ' + total + ' selected',
+    someAvailable: (shown, saved) => shown + ' of your ' + saved + ' classes are available here.',
+    noneAvailable: 'None of your selected classes are available here.',
+    emptyCustom: 'Choose at least one class or show all available classes.',
+    listFailed: 'The list of choices could not be loaded right now. Try again.'
+  });
+
+  // Pages the approved catalog of one dynamicList key through the host. The page sends only the key,
+  // an optional search (40 characters at most), the opaque cursor the host gave and a page size; the
+  // host decides what the viewer may see. options: { send(type, payload) -> id | null, declaration,
+  // declarationSha256, key, timers, timeoutMs }. Call receive(type, payload) from the bridge's
+  // onSettings. load() resolves { items, nextCursor, total } or rejects with an Error whose message is
+  // a stable code (settings.cursor-invalid, settings.catalog-unavailable, ...).
+  function createCatalogReader(options) {
+    const field = options.declaration.fields.find(f => f.key === options.key);
+    if (!field || field.type !== 'dynamicList') throw new Error('settings.unknown-key');
+    const catalog = catalogOf(field);
+    if (!catalog) throw new Error('settings.catalog-unavailable');
+    const timers = options.timers || { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
+    const waiting = new Map();
+    // A request the host would refuse as malformed is refused here, without sending anything:
+    // pageSize a whole number 1 to 100, search plain text without control characters or < >
+    // (longer text is cut to 40 characters), cursor exactly as the host returned it.
+    function load(request) {
+      const r = request || {};
+      const payload = { declarationSha256: options.declarationSha256, key: options.key };
+      if (r.search !== undefined && r.search !== '') {
+        if (!wellFormed(r.search) || /[\u0000-\u001f<>]/.test(r.search)) return Promise.reject(new Error('settings.malformed'));
+        payload.search = Array.from(r.search).slice(0, 40).join('');
+      }
+      if (r.cursor !== undefined && r.cursor !== null) {
+        if (typeof r.cursor !== 'string' || !/^[A-Za-z0-9_.-]{1,512}$/.test(r.cursor)) return Promise.reject(new Error('settings.malformed'));
+        payload.cursor = r.cursor;
+      }
+      if (r.pageSize !== undefined) {
+        if (!Number.isSafeInteger(r.pageSize) || r.pageSize < 1 || r.pageSize > 100) return Promise.reject(new Error('settings.malformed'));
+        payload.pageSize = r.pageSize;
+      }
+      const id = typeof options.send === 'function' ? options.send('rlab.page.settings.catalog', payload) : null;
+      if (!id) return Promise.reject(new Error('settings.unavailable'));
+      return new Promise((resolve, reject) => {
+        const timer = timers.set(() => { waiting.delete(id); reject(new Error('settings.catalog-unavailable')); }, options.timeoutMs || 10000);
+        waiting.set(id, { resolve, reject, timer, pageSize: payload.pageSize || 50 });
+      });
+    }
+    function receive(type, p) {
+      if (!isObj(p) || !waiting.has(p.requestId)) return false;
+      const w = waiting.get(p.requestId);
+      if (type === 'rlab.host.settings.refused') {
+        if (!validRefusal(p)) return false;
+        waiting.delete(p.requestId); timers.clear(w.timer); w.reject(new Error(p.code)); return true;
+      }
+      if (type !== 'rlab.host.settings.catalog') return false;
+      // Every check fails closed: an invalid reply returns false and leaves the request pending.
+      if (!exactKeys(p, ['requestId', 'declarationSha256', 'key', 'catalog', 'catalogVersion', 'items', 'nextCursor', 'total']) ||
+          p.declarationSha256 !== options.declarationSha256 || p.key !== options.key ||
+          p.catalog !== field.catalog || p.catalogVersion !== catalog.version || !Array.isArray(p.items) ||
+          p.items.length > Math.min(w.pageSize, 100) || !Number.isSafeInteger(p.total) || p.total < p.items.length ||
+          !(p.nextCursor === null || (typeof p.nextCursor === 'string' && /^[A-Za-z0-9_.-]{1,512}$/.test(p.nextCursor))) ||
+          !p.items.every(i => exactKeys(i, ['id', 'label']) && catalogId(field, i.id) && wellFormed(i.id) && wellFormed(i.label) &&
+                         Array.from(i.label).length >= 1 && Array.from(i.label).length <= 80 && !/[\u0000-\u001f<>]/.test(i.label)) ||
+          new Set(p.items.map(i => i.id)).size !== p.items.length) return false;
+      waiting.delete(p.requestId); timers.clear(w.timer);
+      w.resolve({ items: clone(p.items), nextCursor: p.nextCursor, total: p.total });
+      return true;
+    }
+    return { load, receive, pending: () => waiting.size };
+  }
+
+  // Pure helpers over an ordered list of ids. Each returns a new array; none sends anything.
+  const selection = Object.freeze({
+    toggle(ids, id, maxItems) {
+      if (ids.includes(id)) return ids.filter(x => x !== id);
+      return ids.length >= maxItems ? ids.slice() : ids.concat([id]);
+    },
+    moveUp(ids, id) { const i = ids.indexOf(id); if (i <= 0) return ids.slice(); const n = ids.slice(); [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; },
+    moveDown(ids, id) { const i = ids.indexOf(id); if (i < 0 || i >= ids.length - 1) return ids.slice(); const n = ids.slice(); [n[i + 1], n[i]] = [n[i], n[i + 1]]; return n; },
+    // The value to save. keepWithheld keeps saved ids the viewer cannot see now (a scoped edit);
+    // without it the list replaces the saved one exactly. An empty custom list is not a value.
+    value(ids, keepWithheld) {
+      if (!ids.length) return null;
+      return keepWithheld ? { mode: 'selected', ids: ids.slice(), keepWithheld: true } : { mode: 'selected', ids: ids.slice() };
+    },
+    all() { return { mode: 'all' }; },
+    // From an effective value: what to tell the viewer about availability.
+    summary(view) {
+      if (!isObj(view) || view.mode === 'all') return { mode: 'all', text: DYNAMIC_COPY.allAvailable };
+      const withheld = Number.isSafeInteger(view.withheld) && view.withheld > 0 ? view.withheld : 0;
+      const saved = view.ids.length + withheld;
+      if (!withheld) return { mode: 'selected', shown: view.ids.length, saved, text: '' };
+      if (!view.ids.length) return { mode: 'selected', shown: 0, saved, text: DYNAMIC_COPY.noneAvailable };  // withheld > 0 here
+      return { mode: 'selected', shown: view.ids.length, saved, text: DYNAMIC_COPY.someAvailable(view.ids.length, saved) };
+    }
+  });
+
+  return { CAPABILITY, CONTRACT_VERSION, DEBOUNCE_MS, COPY, DYNAMIC_COPY, CATALOGS, canonical, digest, allowed, createHostBridge,
+           createSettings, bindControl, createCatalogReader, selection };
 });

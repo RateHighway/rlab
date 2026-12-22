@@ -1,5 +1,57 @@
 # Changelog
 
+## Page settings 1.1.0: dynamic lists (Draft, unadvertised) - 2026-12-21
+
+- Added the `dynamicList` field to [page settings](profiles/browser-0.5/extensions/page-settings-1.0/CONTRACT.md#8-dynamic-lists-contract-110-unadvertised)
+  1.1.0: a viewer's ordered choice from an approved server-owned catalog.
+  The page names the catalog by identifier only; no URL, query, tenant,
+  member or resolver field exists. Values are `{"mode": "all"}` or
+  `{"mode": "selected", "ids": [...]}`, 1 to 100 unique ids of at most 40
+  ASCII characters. Static `enum` and `enumList` keep 32 options; the
+  32-field, 8,192-byte and 65,536-byte limits are unchanged.
+- One approved catalog, `com.ratehighway.utilization4.car-classes`, in
+  [`catalogs/dynamic-list-catalogs-1.0.json`](profiles/browser-0.5/catalogs/dynamic-list-catalogs-1.0.json),
+  marked `unadvertised`. An item is one SIPP code as the Utilization 4 scope
+  returns it; patterns such as `*CAR` are refused.
+- New package codes RL027 (unapproved catalog, or a dynamic list under
+  1.0.x) and RL028 (required catalog not advertised). New runtime codes
+  `settings.choice-unavailable`, `settings.cursor-invalid` and
+  `settings.catalog-unavailable`. New catalog lookup messages with
+  host-bound cursors. Optional `dynamicLists` in the host advertisement.
+- SDK: `createCatalogReader`, `selection` helpers and the saved/effective
+  value forms. Synthetic fixtures with 56 invented classes and tests.
+- 1.0 declarations, their digests and bindings are unchanged. No host
+  advertises dynamic lists.
+- After independent review: a non-text id is refused with
+  `settings.invalid-value` on every path; a dynamic list under a minor
+  version above 1.1.0 is refused (RL024) and no binding names an unknown
+  version (`binding_version`); cursor keys are host-side, at least 32 bytes
+  and rotated per deployment; publisher defaults report `withheld: 0`; the
+  SDK no longer reports a false conflict for an identical concurrent
+  selection; the guide tells builders to save with `keepWithheld: true`
+  when classes are withheld.
+- Reader follow-up: the host catalog reply now names the declared `catalog`
+  as well as its approved `catalogVersion`. The browser reader ignores a
+  reply with another catalog or version, a non-text or out-of-rule id, a
+  non-text label, more items than requested, an extra field or another
+  request id, and keeps the request waiting. The SDK carries the approved
+  catalog table (kept equal to the registry by a test) and checks saved and
+  effective ids against it. A refusal with an unknown code is ignored.
+- Re-review: the reader refuses, without sending, a `pageSize` that is not a
+  whole number from 1 to 100, search text with control characters or `< >`,
+  and a malformed cursor; it never accepts more than 100 items. Shared
+  fixture `catalog-requests.json` drives the Node and Python tests.
+- Contract wording: section 6 now lists the 4-dynamic-list limit (RL021),
+  the unknown-minor refusal (RL024) and which message carries which runtime
+  code. Section 8.4 states every lookup and reply limit as the code applies
+  it, and separates a cursor of the wrong shape (`settings.malformed`) from
+  one that fails to decode or verify (`settings.cursor-invalid`). The SDK
+  counts label length in code points, like the reference.
+- Lone surrogates: the SDK refuses, without sending, search text that the
+  host could not encode as UTF-8, and ignores a reply or refusal whose
+  label, id or text contains a lone surrogate, as the reference already
+  did. The RL021 next step now names the 4-dynamic-list limit.
+
 ## RLAB-PAGE-0.5: saved personal page settings (Draft) - 2026-12-05
 
 - Added [`profiles/browser-0.5/`](profiles/browser-0.5/README.md), Draft
